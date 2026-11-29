@@ -1,4 +1,5 @@
 const VOICE = {
+  v10:    { bk: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1],  body: 170, bd: 7,  crack: 1.1, cd: 1.9, pipe: 290, cut: 9500, drive: 1.9, amp: .95, lope: .04, intake: .8, mech: 1.2, scream: 1, hpf: 115 },
   na4:    { bk: BK.i4, body: 124, bd: 7, crack: 1.65, cd: 2.4, pipe: 350, cut: 5350, drive: 2.45, amp: .80, lope: .04, intake: .56, mech: .5, hpf: 145 },
   turbo4: { bk: BK.i4, body: 112, bd: 8, crack: 1.35, cd: 2.9, pipe: 310, cut: 4400, drive: 2.8, amp: .88, lope: .10, intake: .34, mech: .5, whistle: 1, tw: 1, hpf: 140 },
   camv8:  { bk: BK.chev, body: 73, bd: 14, crack: .68, cd: 3.4, pipe: 135, cut: 4250, drive: 2.5, amp: 1.08, lope: .60, intake: .28, hpf: 75 },
