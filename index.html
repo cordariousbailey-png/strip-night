@@ -2532,7 +2532,7 @@ function buildSpec(b, car) {
   b = b || save; car = car || curCar();
   const base = engineMod(engOf(b), (save.eb || {})[b.eng], (0.8 + 0.1 * b.engine) * car.pwr * modK(b), b.wg, coolK(b), b.afr, b.tim), tr = TRANS[b.trans], dmg = (save.dmg || {})[b.eng], wr = Math.min(1, +(save.wear || {})[b.eng] || 0);
   const eng = Object.assign({}, base, {
-    k: base.k * modK(b) * (1 + 0.025 * Math.max(-1, Math.min(1, ((b.afr == null ? 0.5 : b.afr) - 0.5) * 2))) * (dmg ? 0.45 : 1) * (1 - 0.10 * wr) * (base.boosted ? 1 + (Math.max(0, Math.min(1, b.wg == null ? 0.5 : b.wg)) - 0.5) * 0.5 : 1), risk: dmg ? 0 : Math.min(0.95, 1 - (1 - base.risk) * (1 - 0.18 * wr * wr)), red: base.red + 150 * b.ecu,
+    k: base.k * modK(b) * (1 + 0.025 * Math.max(-1, Math.min(1, ((b.afr == null ? 0.5 : b.afr) - 0.5) * 2))) * (dmg ? 0.45 : 1) * (1 - 0.10 * wr) * (base.boosted ? 1 + (Math.max(0, Math.min(1, b.wg == null ? 0.5 : b.wg)) - 0.5) * 0.5 : 1), risk: dmg ? 0 : Math.min(0.95, 1 - (1 - base.risk) * (1 - 0.18 * wr * wr * (1 + Math.min(1.5, hpLoad((base.rep || {}).hp || 0))))), red: base.red + 150 * b.ecu,
     shift: [base.shift[0] + 120 * b.ecu, base.shift[1] + 150 * b.ecu], mass: base.mass - 45 * b.weight + (car.mass - CAR.mass),
     rho: base.rho * (1 + 0.35 * soakNow(b)), icLoss: base.icLoss * (1 + 0.5 * soakNow(b))
   });
@@ -3947,7 +3947,7 @@ function endRace(wasFoul) {
     const pT = dead ? Infinity : player.t0 + player.finishClock, oT = opp.t0 + opp.finishClock;
     setTimeout(() => sfxResult(pT < oT), 0);
     if (dead) { save.dmg[save.eng] = player.blown; save.cars[save.car] = pickBuild(); }
-    else { try { const rk = buildSpec().eng.risk || 0; wearAdd = 0.010 + 0.10 * rk + Math.max(0, (save.afr == null ? 0.5 : save.afr) - 0.5) * 0.02; const w0 = +save.wear[save.eng] || 0; save.wear[save.eng] = Math.min(1, w0 + wearAdd); wearAdd = save.wear[save.eng] - w0; wearTot = save.wear[save.eng]; } catch (e) { wearAdd = 0; } }
+    else { try { const rk = buildSpec().eng.risk || 0; wearAdd = 0.010 + 0.10 * rk + passWear(engHp()) + Math.max(0, (save.afr == null ? 0.5 : save.afr) - 0.5) * 0.02; const w0 = +save.wear[save.eng] || 0; save.wear[save.eng] = Math.min(1, w0 + wearAdd); wearAdd = save.wear[save.eng] - w0; wearTot = save.wear[save.eng]; } catch (e) { wearAdd = 0; } }
     win = pT < oT; margin = dead ? 0 : Math.abs(pT - oT);
     pET = player.marks[1320] ? player.marks[1320].t : null;
     if (pET !== null && (save.best === null || pET < save.best)) { save.best = pET; newBest = true; }
@@ -4306,7 +4306,12 @@ function renderCars() {
 let engFam = 'All';
 const FAMS = ['All', 'Classic', 'Alloy', 'Compact', 'Dome', 'Other'];
 const ebCount = id => Object.keys(save.eb[id] || {}).length;
-const rebuildCost = e => Math.round((300 + e.price * 0.25) / 50) * 50;
+/* big power is hard on parts: past 1,200 hp every pass wears the engine faster, and services and rebuilds cost a share of what the build is worth */
+const hpLoad = hp => Math.max(0, (hp - 1200) / 1800); /* 0 at 1,200 hp, 1 at 3,000 hp */
+function buildValue(engId) { const eb = (save.eb || {})[engId] || {}; let v = 0; for (const k in eb) { const o = PART[eb[k]]; if (o && o.c) v += o.c; } return v; }
+function engHp(engId) { try { const b = Object.assign({}, save, engId ? { eng: engId } : {}); return (buildSpec(b).eng.rep || {}).hp || 0; } catch (_) { return 0; } }
+const passWear = hp => 0.07 * hpLoad(hp);
+const rebuildCost = e => { const h = Math.min(1.5, hpLoad(engHp(e.id))); return Math.round((300 + e.price * 0.25 + buildValue(e.id) * 0.1 * h) / 50) * 50; };
 /* ---- engine swap fitment: size of the engine against the engine bay, the drivetrain layout, and the fabrication bill ---- */
 const ECLS = {};
 ['b16b', 'b18c', 'k20a', 'k20c', 'k24a2', 'sr20', '4g63', '4g64'].forEach(i => { ECLS[i] = ['I4', 1]; }); ECLS.ej257 = ['H4', 1];
@@ -4640,11 +4645,12 @@ function renderBuilder(U) {
     row.appendChild(mk('em', null, Math.round(t[1] * 100) + '%')); bars.appendChild(row); });
   const sd = document.createElement('details'); sd.className = 'stressd'; sd.appendChild(mk('summary', null, 'Stress limits')); sd.appendChild(bars); head.appendChild(sd);
   if (R.limit) head.appendChild(mk('div', 'warnline', 'Power is limited by ' + R.limit + '. Upgrade it to use the rest of the engine.'));
-  { const wv = +save.wear[e.id] || 0;
+  { const wv = +save.wear[e.id] || 0, hpN = R.hp || 0, hl = hpLoad(hpN);
+    if (hl > 0 && !save.dmg[e.id]) head.appendChild(mk('div', 'rel' + (hl >= 0.8 ? ' bad' : ''), 'At ' + hpN.toLocaleString('en-US') + ' hp each pass adds about ' + Math.round((0.01 + passWear(hpN)) * 100) + '% wear. Plan a service every ' + Math.max(2, Math.round(0.6 / (0.01 + passWear(hpN)))) + ' passes.'));
     if (wv > 0.005 && !save.dmg[e.id]) {
       const d = mk('div', 'rel ' + (wv > 0.6 ? 'bad' : ''), ''); d.appendChild(mk('b', null, 'Engine wear: ' + Math.round(wv * 100) + '%'));
       d.appendChild(mk('span', null, ' · costs ' + Math.round(wv * 10) + '% power' + (wv > 0.6 ? ' and raises failure risk. Service soon.' : '.')));
-      const sc = Math.round((100 + e.price * 0.12) * (0.4 + wv) / 25) * 25;
+      const sc = Math.round(((100 + e.price * 0.12) + buildValue(e.id) * 0.02 * Math.min(1.5, hl)) * (0.4 + wv) / 25) * 25;
       const sb = mk('button', 'buy', 'Service engine ' + money(sc)); sb.type = 'button'; sb.style.cssText = 'display:block;margin-top:8px'; sb.disabled = save.cash < sc;
       sb.onclick = () => { if (save.cash < sc) return; save.cash -= sc; delete save.wear[e.id]; persist(); newRace(); renderGarage(); };
       d.appendChild(sb); head.appendChild(d); } }
