@@ -1603,12 +1603,14 @@ S('bearings', 'Bearings', 'bot', 'Stock bearings', 'Less friction and a higher s
   { n: 'Performance bearings', c: 220, cap: 620, t: [1.005, 1.005, 1.005] },
   { n: 'Coated race bearings', c: 650, cap: 1000, t: [1.01, 1.01, 1.01] },
   { n: 'Race bearings and main studs', c: 1500, cap: 1600, t: [1.01, 1.01, 1.015] },
-  { n: 'Pro bearings, billet main caps', c: 3400, cap: 2600, t: [1.01, 1.01, 1.02] }]);
+  { n: 'Pro bearings, billet main caps', c: 3400, cap: 2600, t: [1.01, 1.01, 1.02] },
+  { n: 'Pro-mod bearings, billet main girdle', c: 6200, cap: 4200, t: [1.01, 1.01, 1.02], pro: 1 }]);
 S('stroker', 'Stroker kit', 'bot', 'Stock stroke', 'More displacement. The kit includes its own crank, rods and pistons.', [
   { n: 'Stroker kit (+8% displacement)', c: 2600, disp: 0.08, cap: 850, red: -100, m: 2, req: [['block', 1, 'a 4-bolt or better block']] },
   { n: 'Big stroker kit (+14%)', c: 4900, disp: 0.14, cap: 1050, red: -250, m: 4, req: [['block', 1, 'a 4-bolt or better block']] },
   { n: 'Max stroker kit (+20%)', c: 8200, disp: 0.20, cap: 1300, red: -400, m: 6, req: [['block', 2, 'an aluminum or billet block']] },
-  { n: 'Giant stroker kit (+26%)', c: 13500, disp: 0.26, cap: 1900, red: -550, m: 8, req: [['block', 2, 'an aluminum or billet block']] }]);
+  { n: 'Giant stroker kit (+26%)', c: 13500, disp: 0.26, cap: 1900, red: -550, m: 8, req: [['block', 2, 'an aluminum or billet block']] },
+  { n: 'Pro-mod billet stroker kit (+26%, 3,800 hp)', c: 28000, disp: 0.26, cap: 3800, red: -300, m: 6, pro: 1, req: [['block', 4, 'a siamesed billet block or better']] }]);
 S('heads', 'Cylinder heads', 'top', 'Stock heads', 'Better flowing heads raise the airflow ceiling and the top end.', [
   { n: 'Ported and polished heads', c: 700, air: 560, t: [1, 1.03, 1.05] },
   { n: 'Aluminum performance heads', c: 2400, air: 800, m: -12, red: 100, t: [1, 1.06, 1.11] },
@@ -1663,6 +1665,9 @@ S('induct', 'Carburetor / throttle body', 'top', 'Stock carburetor / throttle bo
 /* ---- forced induction: every kit carries a real boost model (spool, choke, airflow); see bstFor / bstTarget ---- */
 const cuin = e => { const m = /([\d.]+)\s*(L|cu)/.exec(e.cu || ''); if (!m) return 350; return m[2] === 'L' ? parseFloat(m[1]) * 61.02 : parseFloat(m[1]); };
 const TMM = [58, 62, 67, 76, 88, 98, 106];
+/* engines with a real 3,000 hp aftermarket. Only these can buy the pro-mod tier. */
+const PRO_ENG = new Set(['v8', 'c383', 'c400', 'bb', 'ls53', 'ls60', 'ls1', 'ls2', 'ls62', 'ls3', 'ls7', 'f351', 'coyote', 'h392', 'hell', 'demon', '2jz', 'vr38']);
+const PRO_MSG = 'Only engines that can hold 3,000 hp take pro-mod parts';
 /* r0 boost threshold rpm, r1 full-boost rpm, rc compressor choke rpm, tau spool lag (s) at 4,500 rpm, air compressor flow (hp), pmax top boost (psi), idr launch rpm change */
 const TSZ = {
   58:  { r0: 2200, r1: 3300, rc: 5200, tau: 0.30, air: 480,  pmax: 16, c: 1800,  m: 14, idr: 0 },
@@ -1671,7 +1676,8 @@ const TSZ = {
   76:  { r0: 3400, r1: 5000, rc: 7600, tau: 0.80, air: 1000, pmax: 24, c: 3600,  m: 22, idr: 450 },
   88:  { r0: 4000, r1: 5800, rc: 9999, tau: 1.15, air: 1400, pmax: 28, c: 5200,  m: 28, idr: 700 },
   98:  { r0: 4600, r1: 6500, rc: 9999, tau: 1.55, air: 1850, pmax: 32, c: 7400,  m: 34, idr: 950 },
-  106: { r0: 5100, r1: 7100, rc: 9999, tau: 2.00, air: 2300, pmax: 36, c: 10500, m: 40, idr: 1200 }
+  106: { r0: 5100, r1: 7100, rc: 9999, tau: 2.00, air: 2300, pmax: 36, c: 10500, m: 40, idr: 1200 },
+  122: { r0: 5400, r1: 7300, rc: 9999, tau: 2.30, air: 3000, pmax: 60, c: 16000, m: 46, idr: 1400 }
 };
 function turboOpt(cfg, mm) {
   const z = TSZ[mm]; let n, c, m, air = z.air, r0 = z.r0, r1 = z.r1, rc = z.rc, tau = z.tau, idr = z.idr, p2 = null;
@@ -1679,7 +1685,8 @@ function turboOpt(cfg, mm) {
   else if (cfg === 'twin') { n = 'Twin turbo, 2 × ' + mm + ' mm'; c = Math.round(z.c * 1.85 + 2600); m = Math.round(z.m * 1.8); air = Math.round(z.air * 1.85); r0 *= 0.9; r1 *= 0.9; rc *= 1.3; tau *= 0.8; idr -= 150; }
   else { const pm = TMM[TMM.indexOf(mm) - 2], q = TSZ[pm]; n = 'Sequential turbo, ' + pm + ' + ' + mm + ' mm'; c = Math.round((z.c + q.c) * 1.1 + 4200); m = z.m + q.m + 8; air = Math.round(z.air + 0.3 * q.air); p2 = { r0: q.r0, r1: q.r1, rc: q.rc, tau: q.tau }; idr = q.idr + 100; }
   const o = { n, c, m, fx: 'whistle', turbo: true, idr, bst: { type: 'turbo', cfg, mm, pmin: 6, pmax: z.pmax, air, r0, r1, rc, tau, p2 } };
-  if (mm >= 98) o.minCu = mm >= 106 ? 350 : 300;
+  if (mm >= 98) o.minCu = mm >= 122 ? 300 : mm >= 106 ? 350 : 300;
+  if (mm >= 122) { o.pro = 1; o.g = 1.3; o.reqE = [['ecu', 7, 'the pro-mod ECU']]; return o; }
   const e5 = (cfg === 'single' && mm >= 76) || (cfg === 'twin' && mm >= 67);
   if (cfg === 'seq') o.reqE = [['ecu', 6, 'a standalone ECU with boost control']]; else if (e5) o.reqE = [['ecu', 5, 'a dyno-tuned standalone ECU']];
   return o;
@@ -1705,6 +1712,7 @@ FI_OPTS.push(scOpt('roots', 'Roots supercharger, 14-71 (8 to 24 psi)', 14500, 8,
 FI_OPTS.push(scOpt('screw', 'Twin-screw supercharger, 4.2 L (10 to 26 psi)', 17500, 10, 26, 2900, 0.06, 48));
 FI_OPTS.push(scOpt('cent', 'Centrifugal supercharger, pro (10 to 30 psi)', 15500, 10, 30, 3100, 0.05, 38));
 FI_OPTS.push(scOpt('cent', 'Centrifugal supercharger, large (6 to 16 psi)', 8400, 6, 16, 1250, 0.045, 26));
+FI_OPTS.push(turboOpt('single', 122), turboOpt('twin', 122));
 S('cai', 'Air intake', 'top', 'Stock airbox', 'Cooler, denser intake air. A small, honest gain that works on any engine.', [
   { n: 'Cold-air intake', c: 180, t: [1, 1.006, 1.01] },
   { n: 'Sealed airbox with cold-air duct', c: 520, t: [1, 1.01, 1.016] },
@@ -1749,12 +1757,15 @@ S('tup', 'Turbo upgrade', 'top', 'Factory turbos', 'Turbo engines only. Larger h
   { n: 'Hybrid turbos, bigger compressors', c: 2400, air: 750, t: [0.99, 1.07, 1.1], idr: 100 },
   { n: 'Big-frame hybrid turbos', c: 4800, air: 1100, t: [0.95, 1.08, 1.17], idr: 250, reqE: [['ecu', 5, 'a dyno-tuned standalone ECU']] },
   { n: 'Single-turbo conversion, 80 mm class', c: 7800, air: 1600, t: [0.9, 1.06, 1.22], idr: 400, reqE: [['ecu', 5, 'a dyno-tuned standalone ECU']] },
-  { n: 'Single-turbo conversion, 100 mm class', c: 12500, air: 2300, t: [0.84, 1.03, 1.28], idr: 600, reqE: [['ecu', 6, 'a standalone ECU with boost control']] }], true);
+  { n: 'Single-turbo conversion, 100 mm class', c: 12500, air: 2300, t: [0.84, 1.03, 1.28], idr: 600, reqE: [['ecu', 6, 'a standalone ECU with boost control']] },
+  { n: 'Pro-mod single turbo, 122 mm, 60 psi', c: 32000, air: 3600, g: 2.6, t: [0.8, 1.02, 1.3], idr: 900, pro: 1, reqE: [['ecu', 7, 'the pro-mod ECU']] },
+  { n: 'Pro-mod blower conversion, 14-71 screw', c: 30000, air: 3600, g: 1.6, t: [1.0, 1.04, 1.1], idr: 200, pro: 1, blower: 1, reqE: [['ecu', 7, 'the pro-mod ECU']] }], true);
 S('radiator', 'Radiator', 'sup', 'Stock radiator', 'Cooling capacity. Underrated cooling makes the engine overheat and lose power late in the run.', [
   { n: 'Aluminum 2-row radiator', c: 350, cool: 600, m: -3 },
   { n: '3-row radiator, dual fans', c: 800, cool: 850 },
   { n: 'Race radiator and water pump', c: 1500, cool: 1300 },
-  { n: 'Pro-mod cooling: dual-pass, high-flow pump', c: 3500, cool: 2000, m: 4 }], true);
+  { n: 'Pro-mod cooling: dual-pass, high-flow pump', c: 3500, cool: 2000, m: 4 },
+  { n: 'Pro-mod ice tank, electric pump, 4,000 hp', c: 7500, cool: 3800, m: 10, pro: 1 }], true);
 S('oil', 'Oil system', 'sup', 'Stock oil system', 'Oil capacity. Too little starves the engine at high rpm.', [
   { n: 'Baffled pan, high-volume pump', c: 450, oil: 700 },
   { n: 'Windage tray, 8-quart pan', c: 900, oil: 1000 },
@@ -1770,14 +1781,16 @@ S('fuelpump', 'Fuel pump', 'sup', 'Stock fuel pump', 'Fuel supply. When demand o
   { n: 'Race pump, regulator and rails', c: 1500, fuel: 1500 },
   { n: 'Belt-drive race pump', c: 2200, fuel: 2600 },
   { n: 'Dual belt-drive pumps, 3,000 hp', c: 5200, fuel: 4200 },
-  { n: 'Pro-mod mechanical pump, big lines', c: 9000, fuel: 6000 }], true);
+  { n: 'Pro-mod mechanical pump, big lines', c: 9000, fuel: 6000 },
+  { n: 'Dual pro-mod mechanical pumps, 1-inch lines', c: 15000, fuel: 8000, pro: 1 }], true);
 S('injectors', 'Fuel injectors', 'sup', 'Stock injectors', 'EFI only. Injector size caps how much power the engine can be fed.', [
   { n: 'High-flow injectors (50 lb/hr)', c: 500, ind: 'efi', fuel: 550 },
   { n: 'Large injectors (80 lb/hr)', c: 900, ind: 'efi', fuel: 850 },
   { n: 'Race injectors (120 lb/hr)', c: 1500, ind: 'efi', fuel: 1250 },
   { n: 'Race injectors (210 lb/hr)', c: 2500, ind: 'efi', fuel: 2000 },
   { n: 'Race injectors (330 lb/hr)', c: 4200, ind: 'efi', fuel: 3000 },
-  { n: 'Race injectors (550 lb/hr)', c: 7000, ind: 'efi', fuel: 4800 }], true);
+  { n: 'Race injectors (550 lb/hr)', c: 7000, ind: 'efi', fuel: 4800 },
+  { n: 'Pro-mod injectors (850 lb/hr), dual per cylinder', c: 12000, ind: 'efi', fuel: 7400, pro: 1 }], true);
 S('ecu', 'Engine management', 'sup', 'Stock ignition / ECU', 'Timing and fuel control. Better systems handle knock and raise the rev limit.', [
   { n: 'HEI ignition, hotter coil', c: 250, ind: 'carb', kn: 0.1, t: [1, 1.01, 1.01] },
   { n: 'Multi-spark box and crank trigger', c: 600, ind: 'carb', kn: 0.2, red: 100, t: [1, 1.015, 1.02] },
@@ -1815,7 +1828,9 @@ function compat(e, eb, o) {
   if (ROT && ['pistons', 'rods', 'crank', 'stroker', 'heads', 'cr', 'block', 'bearings'].includes(o.slot)) return 'Not available on a rotary engine';
   if (['cam', 'lifters', 'springs', 'rockers'].includes(o.slot) && A === 'imp') return 'Pushrod engines only; use the DOHC cams and valvetrain';
   if (['icam', 'ivalve'].includes(o.slot) && (A !== 'imp' || ROT)) return A === 'imp' ? 'Not available on a rotary engine' : 'Import DOHC engines only';
-  if (o.slot === 'tup' && !(e.boosted && e.turbo)) return 'Needs a factory-turbo engine';
+  if (o.pro && !PRO_ENG.has(e.id)) return PRO_MSG;
+  if (o.slot === 'tup' && o.blower) { if (!(e.boosted && !e.turbo)) return 'Needs a factory-supercharged engine'; }
+  else if (o.slot === 'tup' && !(e.boosted && e.turbo)) return 'Needs a factory-turbo engine';
   if (o.imp && A !== 'imp') return 'Import engines only';
   if (o.slot === 'dpipe' && !(e.boosted || instOf(eb, 'fi'))) return 'Needs a turbo or supercharger first';
   if (o.minCu && cuin(e) < o.minCu) return 'Needs at least ' + o.minCu + ' cu in to spool a turbo this large';
@@ -1829,7 +1844,7 @@ function compat(e, eb, o) {
   return depCheck(eb, o.slot, o.lv) && o.lv < (instOf(eb, o.slot) ? instOf(eb, o.slot).lv : 0) ? depCheck(eb, o.slot, o.lv) : null;
 }
 /* parts that can never fit this kind of engine (pushrod parts on a DOHC import, piston parts on a rotary) are left out of the list */
-const HIDE_MSG = ['Rotary engines only', 'Not available on a rotary engine', 'Pushrod engines only; use the DOHC cams and valvetrain', 'Import DOHC engines only', 'Needs a factory-turbo engine'];
+const HIDE_MSG = [PRO_MSG, 'Needs a factory-supercharged engine', 'Rotary engines only', 'Not available on a rotary engine', 'Pushrod engines only; use the DOHC cams and valvetrain', 'Import DOHC engines only', 'Needs a factory-turbo engine'];
 function slotHidden(e, eb, sl) { const os = sl.opts.filter(Boolean); return os.length > 0 && !instOf(eb, sl.key) && os.every(o => HIDE_MSG.includes(compat(e, eb, o))); }
 function removeCheck(e, eb, o) {
   const d = depCheck(eb, o.slot, 0); if (d) return d;
@@ -1878,11 +1893,11 @@ function engineMod(base, eb, pw, wg, cx, afr, tim) {
     parts.push(o); sk[o.slot] = o;
   }
   const ind = effInd(base, eb);
-  let redAdd = 0, mass = 0, idr = 0, disp = 0, crd = 0, oct = 0, kn = 0, ft = 1, turbo = base.turbo, fx = base.fx || null, psi = 0, ic = 0;
+  let gain = 1, redAdd = 0, mass = 0, idr = 0, disp = 0, crd = 0, oct = 0, kn = 0, ft = 1, turbo = base.turbo, fx = base.fx || null, psi = 0, ic = 0;
   const act = [];
   for (const o of parts) {
     if (o.t) act.push(o.t); redAdd += o.red || 0; mass += o.m || 0; idr += o.idr || 0; disp += o.disp || 0; crd += o.cr || 0; oct += o.oct || 0;
-    if (o.kn) kn = o.kn; ft = Math.max(ft, o.ft || 1); if (o.turbo) turbo = true; if (o.fx) fx = o.fx; if (o.psi) psi = o.psi; if (o.ic) ic = o.ic;
+    if (o.kn) kn = o.kn; if (o.g) gain *= o.g; ft = Math.max(ft, o.ft || 1); if (o.turbo) turbo = true; if (o.fx) fx = o.fx; if (o.psi) psi = o.psi; if (o.ic) ic = o.ic;
   }
   if (crd) act.push([1 + 0.012 * crd, 1 + 0.022 * crd, 1 + 0.028 * crd]);
   const fiO = sk.fi && !base.boosted ? sk.fi : null, bs = fiO && fiO.bst ? bstFor(fiO, base) : null;
@@ -1902,7 +1917,7 @@ function engineMod(base, eb, pw, wg, cx, afr, tim) {
   const pump = Math.max(stk.fuel, pkv(sk.fuelpump, 'fuel')), inj = ind === 'efi' ? Math.max(stk.fuel, pkv(sk.injectors, 'fuel')) : Infinity;
   const fuelCap = Math.min(pump, inj) / (ft * (1 - 0.12 * ax));
   const cool = Math.max(stk.cool, pkv(sk.radiator, 'cool')) * (cx || 1), oilCap = Math.max(stk.oil, pkv(sk.oil, 'oil'));
-  const allowed = base.boosted ? (CR0[base.id] || 9) + oct + kn * 0.5 : 11.2 - 0.21 * psi + oct + kn * 0.5;
+  const allowed = base.boosted ? (CR0[base.id] || 9) + oct + kn * 0.5 : 11.2 - 0.21 * Math.min(psi, 30) - 0.08 * Math.max(0, psi - 30) + oct + kn * 0.5; /* past 30 psi a race build lives on charge cooling and race fuel, so each extra psi costs less compression */
   const crTot = (CR0[base.id] || 9) + crd, over = Math.max(0, crTot - allowed), kf = 1 - Math.min(0.3, 0.06 * over);
   const oldRed = base.red, tq0 = torque(base.tq, oldRed), k = base.k;
   const newRed = parts.length ? oldRed + Math.max(-500, Math.min(redAdd, 1100)) : oldRed;
@@ -1912,7 +1927,7 @@ function engineMod(base, eb, pw, wg, cx, afr, tim) {
     const x = r / newRed; let m = 1;
     for (const t of act) m *= 1 + (ebSm(x, t) - 1) * 0.7;
     if (m > 1) m = 1 + (m - 1) / (1 + 0.35 * (m - 1));
-    return m * (1 + disp) * kf;
+    return m * (1 + disp) * kf * gain;
   };
   const grid = []; for (let r = 0; r <= newRed; r += 250) grid.push(r); if (grid[grid.length - 1] < newRed) grid.push(newRed);
   const raw = parts.length ? grid.map(r => [r, baseAt(r) * shape(r)]) : base.tq.map(p => [p[0], p[1]]);
@@ -4559,7 +4574,7 @@ function fiChips(det, sl, e) {
   const mkRow = (items, cur, fn) => { const d = mk('div', 'fams'); items.forEach(it => { const b = mk('button', null, it[1]); b.type = 'button'; b.setAttribute('aria-pressed', cur === it[0] ? 'true' : 'false'); b.onclick = () => fn(it[0]); d.appendChild(b); }); return d; };
   det.appendChild(mkRow([['sc', 'Supercharger'], ['single', 'Single turbo'], ['twin', 'Twin turbo'], ['seq', 'Sequential']], fiCfg, v => { fiCfg = v; if (v === 'seq' && fiSize < 67) fiSize = 67; ebOpen.add('fi'); renderGarage(); }));
   if (fiCfg === 'sc') return;
-  const sizes = TMM.filter(mm => fiCfg !== 'seq' || mm >= 67);
+  const sizes = TMM.filter(mm => fiCfg !== 'seq' || mm >= 67).concat(fiCfg !== 'seq' && PRO_ENG.has(e.id) ? [122] : []);
   det.appendChild(mkRow(sizes.map(mm => [mm, mm + ' mm']), fiSize, v => { fiSize = v; ebOpen.add('fi'); renderGarage(); }));
   const tab = mk('div', 'fitab');
   ['Size', 'Boost starts', 'Full boost', 'Flows', 'Lag'].forEach(h => tab.appendChild(mk('span', 'hd', h)));
@@ -4648,7 +4663,7 @@ function renderBuilder(U) {
     const KIT_SLOTS = ['pistons', 'rods', 'crank', 'bearings', 'heads', 'cam', 'lifters', 'springs', 'rockers', 'headers', 'exhaust', 'dpipe', 'radiator', 'oil', 'intercooler', 'fuelpump', 'injectors'];
     const kitPlan = lv => { const ebc = Object.assign({}, eb), inv = Object.assign({}, save.inv), steps = []; let cost = 0;
       for (let pass = 0; pass < 6; pass++) { let ch = 0;
-        SLOTS.forEach(sl => { if (!KIT_SLOTS.includes(sl.key) || slotHidden(e, ebc, sl)) return; const cur = instOf(ebc, sl.key), ci = cur ? sl.opts.indexOf(cur) : 0, ti = Math.min(lv, sl.opts.length - 1); if (ti <= ci) return; const o = sl.opts[ti]; if (!o || compat(e, ebc, o)) return;
+        SLOTS.forEach(sl => { if (!KIT_SLOTS.includes(sl.key) || slotHidden(e, ebc, sl)) return; const cur = instOf(ebc, sl.key), ci = cur ? sl.opts.indexOf(cur) : 0; let ti = Math.min(lv, sl.opts.length - 1); while (ti > ci && sl.opts[ti] && sl.opts[ti].pro && !PRO_ENG.has(e.id)) ti--; if (ti <= ci) return; const o = sl.opts[ti]; if (!o || compat(e, ebc, o)) return;
           const have = (inv[o.id] | 0) > 0; if (have) { inv[o.id]--; } else cost += o.c; if (cur) inv[cur.id] = (inv[cur.id] | 0) + 1; ebc[sl.key] = o.id; steps.push([sl.key, o.id]); ch++; });
         if (!ch) break; }
       return { cost, steps }; };
@@ -4701,6 +4716,7 @@ function renderBuilder(U) {
         fiChips(det, sl, e);
       }
       if (!na) (sl.key === 'fi' ? (e.boosted ? [] : fiList(sl, e)) : sl.opts.slice(1)).forEach(o => {
+        if (o.pro && !PRO_ENG.has(e.id) || sl.key === 'tup' && HIDE_MSG.includes(compat(e, eb, o))) return;
         const row = mk('div', 'opt'), left = mk('div'), inst = eb[sl.key] === o.id, have = save.inv[o.id] | 0;
         const why = inst ? null : compat(e, eb, o);
         left.appendChild(mk('div', 'on', o.n));
