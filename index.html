@@ -1560,9 +1560,9 @@ Object.assign(ENGINES.find(x => x.id === 'sc'), { name: 'Supercharged Hemisphere
 
 /* ---- engine components: individually bought, installed and simulated ---- */
 const ARCH = { v8: 'sbc', c305: 'sbc', c327: 'sbc', c383: 'sbc', c400: 'sbc', bb: 'bbc', ls53: 'ls', ls60: 'ls', ls1: 'ls', ls2: 'ls', ls62: 'ls', ls3: 'ls', ls7: 'ls',
-  f302: 'win', f351: 'win', coyote: 'coy', m340: 'mop', m360: 'mop', h392: 'hemi', hell: 'gen3', demon: 'gen3', turbo: 'buick', b16b: 'imp', b18c: 'imp', k20a: 'imp', k24a2: 'imp', '1jz': 'imp', vr38: 'imp', b58: 'imp', '4g64': 'imp', '13brew': 'imp', '20b': 'imp', '26b': 'imp', sr20: 'imp', '4g63': 'imp', ej257: 'imp', rb26: 'imp', '2jz': 'imp', rotary: 'imp' };
+  f302: 'win', f351: 'win', coyote: 'coy', m340: 'mop', m360: 'mop', h392: 'hemi', hell: 'gen3', demon: 'gen3', turbo: 'buick', b16b: 'imp', b18c: 'imp', k20a: 'imp', k24a2: 'imp', '1jz': 'imp', vr38: 'imp', b58: 'imp', '4g64': 'imp', '13brew': 'imp', '20b': 'imp', '26b': 'imp', sr20: 'imp', '4g63': 'imp', ej257: 'imp', rb26: 'imp', '2jz': 'imp', rotary: 'imp', k20c: 'imp', vq35: 'imp', s65: 'imp', mod46: 'coy' };
 const CR0 = { v8: 9.0, c305: 9.2, c327: 10.0, c383: 9.5, c400: 8.8, bb: 9.5, ls53: 9.5, ls60: 9.6, ls1: 10.1, ls2: 10.9, ls62: 10.7, ls3: 10.7, ls7: 11.0, f302: 9.0, f351: 9.0,
-  coyote: 11.0, m340: 10.3, m360: 9.0, h392: 10.9, hell: 9.5, demon: 9.5, turbo: 8.0, rotary: 9.4, sc: 9.0, ttv8: 9.0, b16b: 10.8, b18c: 10.6, k20a: 11.5, k24a2: 10.5, '1jz': 8.5, vr38: 9.0, b58: 10.2, '4g64': 9.5, '13brew': 9.0, '20b': 9.0, '26b': 10.0, sr20: 8.5, '4g63': 8.5, ej257: 8.2, rb26: 8.5, '2jz': 8.5 };
+  coyote: 11.0, m340: 10.3, m360: 9.0, h392: 10.9, hell: 9.5, demon: 9.5, turbo: 8.0, rotary: 9.4, sc: 9.0, ttv8: 9.0, b16b: 10.8, b18c: 10.6, k20a: 11.5, k24a2: 10.5, '1jz': 8.5, vr38: 9.0, b58: 10.2, '4g64': 9.5, '13brew': 9.0, '20b': 9.0, '26b': 10.0, sr20: 8.5, '4g63': 8.5, ej257: 8.2, rb26: 8.5, '2jz': 8.5, k20c: 9.8, vq35: 10.3, s65: 12.0, mod46: 9.0 };
 const archOf = e => ARCH[e.id] || 'x';
 const stockInd = e => ['sbc', 'bbc', 'win', 'mop', 'hemi'].includes(archOf(e)) ? 'carb' : 'efi';
 const SLOTS = [];
