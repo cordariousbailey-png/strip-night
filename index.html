@@ -2347,7 +2347,10 @@ function classOf(pr) {
   return pr < 350 ? { name: 'D', color: '#8c96ae' } : pr < 500 ? { name: 'C', color: '#2dd4bf' } : pr < 650 ? { name: 'B', color: '#38e07b' }
     : pr < 780 ? { name: 'A', color: '#ffa83d' } : pr < 900 ? { name: 'S', color: '#ff6b4b' } : { name: 'S+', color: '#ff4fa3' };
 }
-RIVALS.forEach(r => { r.est = estimateFull(r.power, r.mu, CAR.final).et; r.pr = prOf(r.est); });
+/* rivals gear their cars for their power (final drive) instead of running everyone on the stock 3.70 and banging the limiter.
+   Power is rebalanced to match: Hal to Voss keep the same times, Hex to Midnight are 0.25 s quicker than before. [final drive, power scale] */
+const RIVAL_GEAR = [[4.7, 0.8908], [4.7, 0.9207], [4.7, 0.9707], [4.7, 0.9882], [4.5, 0.992], [4.1, 0.9957], [3.6, 0.9974], [3.2, 0.984], [3.1, 0.978], [2.7, 0.9794], [2.5, 0.9669], [2.5, 0.9636], [2.5, 0.9578], [2.5, 0.9461], [2.5, 0.9167], [2.5, 1.0378], [2.5, 0.8659], [2.5, 0.7188], [2.6, 0.5861], [2.5, 0.4686], [2.5, 0.4418], [2.5, 0.4135], [2.5, 0.3838], [2.5, 0.3542], [2.5, 0.3122]];
+RIVALS.forEach((r, i) => { const g = RIVAL_GEAR[i]; if (g) { r.fd = g[0]; r.power *= g[1]; } r.est = estimateFull(r.power, r.mu, r.fd || CAR.final).et; r.pr = prOf(r.est); });
 /* street races: one hidden rival slot after the story ladder, refilled with a random opponent each time */
 const NREAL = RIVALS.length;
 RIVALS.push({ name: 'Street', car: '', power: 10, mu: 2, rt: 0.05, acc: 13, color: '#ccc', roof: 0.86, prize: 0, img: 'dart', len: 4.4, est: 10, pr: 0, voice: 'v8', snd: { cam: 0, hdr: 0, exh: 0 }, nosAud: false, portrait: 'Street1' });
@@ -2383,16 +2386,16 @@ function makeStreet(tWant) {
   PD = playerDesc(); olPoolWarm();
   const t = tWant || Math.max(6.2, PD.et + Math.random() * 0.06 - 0.03); /* even match: same quickness as you, so the better driver wins */
   /* any ladder car whose power can be tuned to the target time; skip the last one used so the same car doesn't repeat */
-  let pool = RIVALS.slice(0, NREAL).filter(r => estimateFull(r.power * 0.35, r.mu, CAR.final).et >= t && estimateFull(r.power * 2.6, r.mu, CAR.final).et <= t);
+  let pool = RIVALS.slice(0, NREAL).filter(r => estimateFull(r.power * 0.35, r.mu, r.fd).et >= t && estimateFull(r.power * 2.6, r.mu, r.fd).et <= t);
   if (!pool.length) pool = RIVALS.slice(0, NREAL).map(r => [Math.abs(r.est - t), r]).sort((x, y) => x[0] - y[0]).slice(0, 3).map(x => x[1]);
   const fresh = pool.filter(r => r.car !== makeStreet.last); if (fresh.length) pool = fresh;
   const b = pool[Math.floor(Math.random() * pool.length)]; makeStreet.last = b.car;
   let lo = b.power * 0.35, hi = b.power * 2.6;
-  for (let k = 0; k < 26; k++) { const m = (lo + hi) / 2; if (estimateFull(m, b.mu, CAR.final).et > t) lo = m; else hi = m; }
+  for (let k = 0; k < 26; k++) { const m = (lo + hi) / 2; if (estimateFull(m, b.mu, b.fd).et > t) lo = m; else hi = m; }
   const key = 'Street' + (1 + Math.floor(Math.random() * 4)), nm = STREET_NAMES[key], R = RIVALS[NREAL];
-  Object.assign(R, { name: nm[Math.floor(Math.random() * nm.length)], car: b.car, power: hi, mu: b.mu, rt: b.rt, acc: b.acc, color: b.color, roof: b.roof, img: b.img, len: b.len, voice: b.voice, snd: b.snd, nosAud: b.nosAud, portrait: key, prize: Math.max(600, Math.round(b.prize * 0.45 / 5) * 5) });
+  Object.assign(R, { name: nm[Math.floor(Math.random() * nm.length)], car: b.car, power: hi, mu: b.mu, rt: b.rt, acc: b.acc, color: b.color, roof: b.roof, img: b.img, len: b.len, voice: b.voice, snd: b.snd, nosAud: b.nosAud, portrait: key, fd: b.fd, prize: Math.max(600, Math.round(b.prize * 0.45 / 5) * 5) });
   delete R._tr; delete R._base; /* the street slot is reused for a different car every race, so forget the last car's sprite trim */
-  R.est = estimateFull(R.power, R.mu, CAR.final).et; R.pr = prOf(R.est);
+  R.est = estimateFull(R.power, R.mu, R.fd || CAR.final).et; R.pr = prOf(R.est);
   RIVAL_CLS[NREAL] = PD.cls.id; RIVAL_EDGE[NREAL] = 1;
   R.pers = Object.keys(PERS)[Math.floor(Math.random() * 4)]; R.bk = null; R.side = null; if (save.bk) save.bk.on = false;
   if (!tWant) streetGhost(R);
@@ -2449,16 +2452,16 @@ function makeMotor(ev) {
   amStrip = true; try { PD = playerDesc(); } finally { amStrip = false; }
   const t = Math.max(6.0, PD.et + Math.random() * 0.06 - 0.03);
   const cand = ev.pool.map(i => RIVALS[i]).filter(Boolean);
-  let pool = cand.filter(r => estimateFull(r.power * 6, r.mu, CAR.final).et <= t && estimateFull(r.power * 0.2, r.mu, CAR.final).et >= t);
+  let pool = cand.filter(r => estimateFull(r.power * 6, r.mu, r.fd).et <= t && estimateFull(r.power * 0.2, r.mu, r.fd).et >= t);
   if (!pool.length) pool = cand.slice().sort((a, b) => Math.abs(a.est - t) - Math.abs(b.est - t)).slice(0, 2);
   const fresh = pool.filter(r => r.car !== makeMotor.last); if (fresh.length) pool = fresh;
   const b = pool[Math.floor(Math.random() * pool.length)]; makeMotor.last = b.car;
   let lo = b.power * 0.2, hi = b.power * 6;
-  for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (estimateFull(m, b.mu, CAR.final).et > t) lo = m; else hi = m; }
+  for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (estimateFull(m, b.mu, b.fd).et > t) lo = m; else hi = m; }
   const key = 'Street' + (1 + Math.floor(Math.random() * 4)), nm = STREET_NAMES[key], R = RIVALS[NREAL];
-  Object.assign(R, { name: nm[Math.floor(Math.random() * nm.length)], car: b.car, power: hi, mu: b.mu, rt: b.rt, acc: b.acc, color: b.color, roof: b.roof, img: b.img, len: b.len, voice: b.voice, snd: b.snd, nosAud: ev.boost ? b.nosAud : false, portrait: key, prize: Math.max(800, Math.round(b.prize * 0.55 * ev.mult / 5) * 5), am: ev.id });
+  Object.assign(R, { name: nm[Math.floor(Math.random() * nm.length)], car: b.car, power: hi, mu: b.mu, rt: b.rt, acc: b.acc, color: b.color, roof: b.roof, img: b.img, len: b.len, voice: b.voice, snd: b.snd, nosAud: ev.boost ? b.nosAud : false, fd: b.fd, portrait: key, prize: Math.max(800, Math.round(b.prize * 0.55 * ev.mult / 5) * 5), am: ev.id });
   delete R._tr; delete R._base;
-  R.est = estimateFull(R.power, R.mu, CAR.final).et; R.pr = prOf(R.est);
+  R.est = estimateFull(R.power, R.mu, R.fd || CAR.final).et; R.pr = prOf(R.est);
   RIVAL_CLS[NREAL] = PD.cls.id; RIVAL_EDGE[NREAL] = 1;
   R.pers = Object.keys(PERS)[Math.floor(Math.random() * 4)]; R.bk = null; R.sg = null; R.side = null; if (save.bk) save.bk.on = false;
 }
@@ -3110,7 +3113,8 @@ function newRace() {
   PD = playerDesc(); MU = matchup(PD, save.rival);
   player = new Racer(Object.assign({}, s, { cond: COND, auto: save.auto, shiftRpm: s.eng.shift[1] + 100 + clampNum(save.shp, -800, 300, 0), gap: 0.1 }));
   if (s.eng.risk > 0 && Math.random() < s.eng.risk) player.fail = { t: 1.5 + Math.random() * 6.5, why: s.eng.rep.weakName || 'Engine' };
-  opp = new Racer({ cond: COND, power: r.power * (RIVAL_EDGE[save.rival] || 1), mu: r.mu * (RIVAL_GRIP[save.rival] || 1), auto: true, shiftRpm: 6800 + Math.random() * 400, gap: 0.12 });
+  { const pk = persOf(save.rival).id, sh = ENGINES[0].shift[1] + 100 + (pk === 'steady' ? 0 : pk === 'gambler' ? 120 + Math.random() * 120 : (Math.random() - 0.5) * 160);
+    opp = new Racer({ cond: COND, power: r.power * (RIVAL_EDGE[save.rival] || 1), mu: r.mu * (RIVAL_GRIP[save.rival] || 1), fd: r.fd || CAR.final, auto: true, shiftRpm: sh, gap: 0.1 }); }
   opp.sv = r.voice; opp.sndm = r.snd; opp.nosAud = r.nosAud;
   BRK.on = bkOn(); if (BRK.on) { MU = { kind: 'even', off: 0 }; BRK.pd = save.bk.dial; BRK.od = r.bk.dial; }
   const TN = rivalTune(save.rival, PD); opp.power *= TN.pw; opp.mu *= TN.mu; opp.tune = TN;
