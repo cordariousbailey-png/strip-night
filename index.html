@@ -837,6 +837,29 @@ body, #app { background:#08080e; }
 .kitb { min-height: 40px; padding: 0 14px; border-radius: 8px; border: 2px solid var(--line); background: #0d1020; color: #e8e2ff; font: 800 12px var(--f-body); letter-spacing: .06em; text-transform: uppercase; }
 .kitb[aria-pressed="true"] { border-color: var(--sodium); color: #fff; }
 .kitb:disabled { opacity: .45; }
+/* districts, callouts, jobs */
+.cta.sm { min-height: 34px; padding: 0 12px; font-size: 12px; width: auto; }
+.cobox { border: 2px solid #ff4fa3; background: #2a0f22; border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; }
+.cobox .coh { font: 800 13px var(--f-body); color: #ffd0e6; }
+.cobox .comsg { margin: 6px 0; font: italic 600 15px var(--f-body); color: #fff; }
+.cobox .cosub { margin: 0 0 8px; font: 600 12px var(--f-mono); color: #d9c4ff; }
+.distbox { border: 2px solid var(--dc, #b46bff); border-radius: 12px; padding: 10px 12px; background: #141022; }
+.disth { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.disth b { font: 900 18px var(--f-body); color: var(--dc, #fff); }
+.disth span { font: 600 12px var(--f-mono); color: #a99fc8; }
+.replbl { margin-top: 6px; font: 600 12px var(--f-mono); color: #d9d2f5; }
+.repbar { height: 8px; border-radius: 4px; background: #2a2440; overflow: hidden; margin: 4px 0 8px; }
+.repbar i { display: block; height: 100%; background: var(--dc, #b46bff); }
+.distrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid #2a2440; }
+.distrow > div { display: flex; flex-direction: column; min-width: 0; }
+.distrow b { font: 800 14px var(--f-body); color: #fff; }
+.distrow small { font: 600 12px var(--f-mono); color: #b9b0d8; }
+.distrow.lt b { color: var(--dc, #fff); }
+.distrow.done b { color: #37f08a; }
+.distrow .cta { flex: none; min-width: 84px; }
+.spoffer { display: flex; flex-direction: column; gap: 4px; border: 1px solid #2a2440; border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+.spoffer small { font: 600 12px var(--f-mono); color: #c9c0e8; }
+.spoffer .cta { align-self: flex-start; }
 /* smarter rivals */
 .mk.pers { background: #1d2450; color: #b9c4ff; }
 .mk.angry { background: #4a1420; color: #ff8a9a; }
@@ -1211,8 +1234,9 @@ body.burning .dock .inner { grid-template-columns: 1.15fr .85fr 1.15fr; }
     <details class="faq"><summary>Something is not working.</summary><p>Tap <b>Email us</b> in Settings, or write to midnightgrudge75@gmail.com. Tell us your phone model and what happened.</p></details>
     </details>
     <details class="fold" data-gt="race" id="clsSec"><summary>Class and rules</summary><div id="clsCard"></div></details>
+    <section class="sec" data-gt="race"><h2>Your district</h2><div id="distCard"></div></section>
     <section class="sec" data-gt="race"><h2>Pick your rival</h2><div class="rivals" id="rivalList"></div></section>
-    <section class="sec" data-gt="events"><h2>Events</h2><div class="stat-line" id="dailyCard"></div><div class="stat-line" id="amCard"></div><div class="stat-line" id="bkCard"></div>
+    <section class="sec" data-gt="events"><h2>Events</h2><div class="stat-line" id="dailyCard"></div><div class="stat-line" id="amCard"></div><div class="stat-line" id="bkCard"></div><div class="stat-line" id="jobCard"></div>
       <p class="note">New challenges every day. Beat more rivals to unlock more events.</p></section>
     <section class="sec" data-gt="online" id="onlineSec"><h2>Online</h2><p class="lede">Race the ghosts of real players: their actual runs, replayed in lane 2.</p><div id="onlineList"></div></section>
     <section class="sec" data-gt="pinks" id="pinksSec"><h2>Pink slips</h2><p class="lede">Race a real player live. Winner takes the loser's car.</p><div id="pinksList"></div></section>
@@ -2369,7 +2393,7 @@ function makeStreet(tWant) {
   delete R._tr; delete R._base; /* the street slot is reused for a different car every race, so forget the last car's sprite trim */
   R.est = estimateFull(R.power, R.mu, CAR.final).et; R.pr = prOf(R.est);
   RIVAL_CLS[NREAL] = PD.cls.id; RIVAL_EDGE[NREAL] = 1;
-  R.pers = Object.keys(PERS)[Math.floor(Math.random() * 4)]; R.bk = null; if (save.bk) save.bk.on = false;
+  R.pers = Object.keys(PERS)[Math.floor(Math.random() * 4)]; R.bk = null; R.side = null; if (save.bk) save.bk.on = false;
   if (!tWant) streetGhost(R);
 }
 
@@ -2435,7 +2459,7 @@ function makeMotor(ev) {
   delete R._tr; delete R._base;
   R.est = estimateFull(R.power, R.mu, CAR.final).et; R.pr = prOf(R.est);
   RIVAL_CLS[NREAL] = PD.cls.id; RIVAL_EDGE[NREAL] = 1;
-  R.pers = Object.keys(PERS)[Math.floor(Math.random() * 4)]; R.bk = null; R.sg = null; if (save.bk) save.bk.on = false;
+  R.pers = Object.keys(PERS)[Math.floor(Math.random() * 4)]; R.bk = null; R.sg = null; R.side = null; if (save.bk) save.bk.on = false;
 }
 /* result bookkeeping: the first win in each event pays double, and the best time is kept */
 function amFinish(prize, pET) {
@@ -2493,7 +2517,9 @@ if (typeof save.adT !== 'number') save.adT = 0;
 const iapOn = k => k === 'looks' || k === 'full' || !!(save.iap && save.iap[k]); /* neon pack and full game are free */
 const FREE_RIVALS = 5;
 const gated = i => false; /* the full game is free: every chapter is open */
-const unlocked = i => i >= NREAL || !gated(i) && (i === 0 || !!save.wins[i - 1] || Object.keys(save.wins).some(k => +k >= i) || !!(PD && PD.et <= RIVALS[i - 1].est - 0.3));
+const unlocked0 = i => i >= NREAL || !gated(i) && (i === 0 || !!save.wins[i - 1] || Object.keys(save.wins).some(k => +k >= i) || !!(PD && PD.et <= RIVALS[i - 1].est - 0.3));
+const unlocked = i => unlocked0(i) && ltOk(i);
+if (save.ltMig !== 1) { save.lt = save.lt || {}; for (let i = 1; i < NREAL; i++) if (unlocked0(i)) save.lt[i] = 1; save.ltMig = 1; } /* rivals you could already race stay open */
 if (save.rival >= NREAL) save.rival = Math.min(NREAL - 1, save.rivalBack | 0);
 if (!unlocked(save.rival)) save.rival = 0;
 save.final = Number(save.final) || 3.7;
@@ -2752,7 +2778,7 @@ function rupAfter(i) {
   if (i >= NREAL) return '';
   const U = save.rup && typeof save.rup === 'object' ? save.rup : (save.rup = {}), r = U[i] || (U[i] = { p: 0, g: 0, last: '' });
   const pm = k => player.marks[k], om = k => opp.marks[k];
-  const d60 = pm(60) && om(60) ? om(60).t - pm(60).t : 0, dmph = pm(1320) && om(1320) ? (pm(1320).v - om(1320).v) * 2.237 : 0;
+  const d60 = pm(60) && om(60) ? om(60).t - pm(60).t : 0, dmph = pm(1320) && om(1320) ? pm(1320).v - om(1320).v : 0;
   let note = '';
   if (d60 > 0.04 && r.g < 3) note = RUP_G[r.g++];
   else if (dmph > 2 && r.p < 3) note = RUP_P[r.p++];
@@ -2859,6 +2885,221 @@ function renderBracket() {
   row.appendChild(inp); row.appendChild(bt); B.appendChild(row);
   if (b.w || b.l) B.appendChild(mk('div', 'olnote', 'Bracket record ' + (b.w || 0) + '–' + (b.l || 0)));
 }
+/* ---------- content between the rival fights ----------
+   Districts: the ladder runs through five districts. Before you can call out a rival, you beat their lieutenant, and each
+   district has three side races a day that build your rep there.
+   Callouts: now and then a local texts you a grudge challenge with cash on the line.
+   Jobs: TJ posts two shop jobs a day, and a sponsor contract pays for hitting goals over many races. */
+const DISTRICTS = [
+  { n: 'Southside Docks', crew: 'Dock Rats', col: '#35c2a1' },
+  { n: 'Eastside Lots', crew: 'Lot Kings', col: '#ffa83d' },
+  { n: 'Industrial Row', crew: 'Iron Union', col: '#ff6b4b' },
+  { n: 'Uptown Bridge', crew: 'Bridge Club', col: '#b46bff' },
+  { n: 'The Airstrip', crew: 'Midnight Crew', col: '#ff4fa3' }
+];
+const LT_NAMES = ['', 'Mags', 'Slick', 'Bones', 'Rico', 'Cash', 'Fuse', 'Duke', 'Static', 'Brick', 'Torch', 'Spark', 'Diesel', 'Rivet', 'Shade', 'Vandal', 'Blitz', 'Halo', 'Razor', 'Saint', 'Echo', 'Wraith', 'Cipher', 'Onyx', 'Phantom'];
+const distOf = i => Math.min(DISTRICTS.length - 1, Math.floor(Math.min(i, NREAL - 1) / 5));
+const frontier = () => { for (let i = 0; i < NREAL; i++) if (!save.wins[i]) return i; return NREAL - 1; };
+function ltOk(i) { return i <= 0 || i >= NREAL || !!save.wins[i] || !!(save.lt && save.lt[i]); }
+function sxSeed(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
+const sxBase = () => Math.max(300, Math.round(RIVALS[frontier()].prize * 0.3 / 50) * 50);
+function sxPrep() { if (!isStreet()) save.rivalBack = save.rival; save.amEv = ''; save.slipOn = false; }
+function sxGo() { save.rival = NREAL; persist(); renderGarage(); callout('Ready to race ' + RIVALS[NREAL].name, 'good', 'Tap RACE when you’re set.'); }
+
+/* ---- lieutenants ---- */
+function ltBaseEt(i) { return RIVALS[i - 1].est * 0.55 + RIVALS[i].est * 0.45; }
+function startLt(i) {
+  sxPrep(); const base = ltBaseEt(i), t = PD.et < base - 1.2 ? PD.et + 0.5 : base;
+  makeStreet(t); const R = RIVALS[NREAL];
+  Object.assign(R, { name: 'Lt. ' + LT_NAMES[i], prize: Math.max(200, Math.round(RIVALS[i].prize * 0.4 / 5) * 5), pers: PERS_LADDER[i % PERS_LADDER.length], side: { kind: 'lt', i, d: distOf(i) } });
+  sxGo();
+}
+
+/* ---- side races: three a day in each district ---- */
+const SIDE_KINDS = {
+  cash: { n: 'Cash night', tip: 'Even race, bigger purse', mult: 1.6 },
+  head: { n: 'Spot them a start', tip: 'They leave 0.25 s early. Pays big.', mult: 2.4, head: 0.25 },
+  don: { n: 'Double or nothing', tip: 'Win double. Lose and you pay the purse.', mult: 2, stake: 1 },
+  crew: { n: 'Crew grudge', tip: 'One of their crew, out to prove a point', mult: 1.8, angry: 1 }
+};
+function sideToday(d) {
+  const day = dayKey(); if (!save.side || save.side.day !== day) save.side = { day, done: {} };
+  const rnd = sxSeed(day + ':' + d), keys = Object.keys(SIDE_KINDS), pick = [];
+  while (pick.length < 3) { const k = keys[Math.floor(rnd() * keys.length)]; if (!pick.includes(k)) pick.push(k); }
+  const names = STREET_NAMES.Street1.concat(STREET_NAMES.Street2, STREET_NAMES.Street3, STREET_NAMES.Street4);
+  return pick.map((k, j) => ({ key: d + ':' + j, kind: k, name: names[Math.floor(rnd() * names.length)], done: !!save.side.done[d + ':' + j] }));
+}
+function startSide(d, s) {
+  sxPrep(); const K = SIDE_KINDS[s.kind];
+  makeStreet(Math.max(6.2, PD.et + (K.head ? 0.1 : 0) + (Math.random() - 0.4) * 0.08)); const R = RIVALS[NREAL];
+  Object.assign(R, { name: s.name, prize: Math.max(200, Math.round(sxBase() * K.mult / 5) * 5), side: { kind: s.kind, d, key: s.key, head: K.head || 0, stake: K.stake ? Math.min(save.cash, Math.round(sxBase() * K.mult / 5) * 5) : 0, angry: !!K.angry } });
+  sxGo();
+}
+const repOf = d => Math.min(100, (save.rep && save.rep[d]) || 0);
+
+/* ---- callouts ---- */
+const CO_LINES = ['Heard you think that thing is fast. {s} says it isn’t.', 'You and me, tonight. {s} on the line.', 'My cousin says you got lucky. Prove him wrong. {s}.', 'Saw your last pass. Cute. {s}, bring it.', 'Bridge lights, midnight. {s} cash. Don’t be late.', 'Everybody’s talking about you. Let’s settle it. {s}.'];
+function coMaybe() {
+  if (save.co || frontier() < 1) return null;
+  save.coGap = (save.coGap || 0) + 1; if (save.coGap < 2 || Math.random() > 0.35) return null;
+  save.coGap = 0;
+  const names = STREET_NAMES.Street2.concat(STREET_NAMES.Street4), name = names[Math.floor(Math.random() * names.length)];
+  const stake = Math.max(0, Math.min(Math.round(save.cash * 0.3 / 50) * 50, Math.round(sxBase() * 1.5 / 50) * 50));
+  const prize = stake || Math.round(sxBase() * 0.8 / 50) * 50;
+  save.co = { name, stake, prize, msg: CO_LINES[Math.floor(Math.random() * CO_LINES.length)].replace('{s}', stake ? money(stake) : 'Bragging rights'), left: 3 };
+  return save.co;
+}
+function startCo() {
+  const C = save.co; if (!C) return; sxPrep();
+  makeStreet(Math.max(6.2, PD.et - 0.03 + Math.random() * 0.07)); const R = RIVALS[NREAL];
+  Object.assign(R, { name: C.name, prize: C.prize, side: { kind: 'co', stake: Math.min(save.cash, C.stake) } });
+  sxGo();
+}
+
+/* ---- sponsors and TJ's jobs ---- */
+const SPONSORS = [
+  { id: 'nitro', n: 'Nitro Cola', col: '#ff4b4b' }, { id: 'apex', n: 'Apex Rubber', col: '#ffd24a' }, { id: 'volt', n: 'Volt Energy', col: '#35d6ff' },
+  { id: 'redline', n: 'Redline Oil', col: '#ff6b4b' }, { id: 'bull', n: 'Bullseye Auto Parts', col: '#38e07b' }, { id: 'owl', n: 'Night Owl Tuning', col: '#b46bff' }
+];
+/* goals: each is checked after every race */
+const GOALS = {
+  wins: { txt: n => 'Win ' + n + ' races', ok: e => e.win },
+  street: { txt: n => 'Win ' + n + ' street or side races', ok: e => e.win && e.street },
+  sub: { txt: (n, x) => 'Run under ' + x.toFixed(2) + ' s ' + n + ' times', ok: (e, x) => e.pET != null && e.pET < x },
+  rt: { txt: n => 'Cut a light under 0.050 ' + n + ' times', ok: e => !e.foul && e.rt >= 0 && e.rt < 0.05 },
+  margin: { txt: n => 'Win by 0.10 s or more ' + n + ' times', ok: e => e.win && e.margin >= 0.1 },
+  clean: { txt: n => 'Win with an A or S launch ' + n + ' times', ok: e => e.win && (e.grade === 'A' || e.grade === 'S') },
+  mph: { txt: (n, x) => 'Trap over ' + Math.round(x) + ' mph ' + n + ' times', ok: (e, x) => e.mph != null && e.mph > x }
+};
+function mkGoal(id, tier, rnd) {
+  const n = id === 'wins' ? 4 + tier : id === 'street' ? 3 + tier : 2 + Math.floor(tier / 2);
+  const x = id === 'sub' ? Math.round((PD.et - 0.04 - 0.02 * tier) * 100) / 100 : id === 'mph' ? Math.round(PD.mph + 2 + tier) : 0;
+  return { id, need: n, x, n: 0 };
+}
+function spOffers() {
+  const day = dayKey(), rnd = sxSeed('sp' + day + (save.spT || 0)), ids = Object.keys(GOALS), out = [];
+  const sp = SPONSORS.slice().sort(() => rnd() - 0.5).slice(0, 3);
+  sp.forEach(s => { const g = []; while (g.length < 3) { const k = ids[Math.floor(rnd() * ids.length)]; if (!g.includes(k)) g.push(k); } out.push({ sp: s.id, goals: g }); });
+  return out;
+}
+function spTake(o) { const tier = save.spT || 0; save.sp = { sp: o.sp, tier, pay: Math.round(sxBase() * (1 + tier * 0.25) / 50) * 50, goals: o.goals.map(id => mkGoal(id, tier)) }; persist(); renderGarage(); }
+const JOBS = {
+  dyno: { txt: x => 'Dyno sheet: show ' + x + ' hp on the dyno', claim: x => PD.hp >= x },
+  pass: { txt: x => 'Shakedown: make a pass under ' + x.toFixed(2) + ' s', ok: (e, x) => e.pET != null && e.pET < x },
+  street: { txt: () => 'Delivery: win a street race', ok: e => e.win && e.street },
+  launch: { txt: () => 'Launch test: get an A or S launch', ok: e => !e.foul && (e.grade === 'A' || e.grade === 'S') },
+  light: { txt: () => 'Tree practice: leave under 0.080', ok: e => !e.foul && e.rt >= 0 && e.rt < 0.08 }
+};
+function jobsToday() {
+  const day = dayKey(); if (save.jobs && save.jobs.day === day) return save.jobs;
+  const rnd = sxSeed('tj' + day), ids = Object.keys(JOBS), pick = [];
+  while (pick.length < 2) { const k = ids[Math.floor(rnd() * ids.length)]; if (!pick.includes(k)) pick.push(k); }
+  save.jobs = { day, list: pick.map(id => ({ id, x: id === 'dyno' ? Math.round(PD.hp * 1.05 / 10) * 10 : id === 'pass' ? Math.round((PD.et - 0.03) * 100) / 100 : 0, done: false, pay: Math.round(sxBase() * 1.1 / 50) * 50 })) };
+  return save.jobs;
+}
+
+/* ---- after every race ---- */
+function sxAfterRace(e) {
+  const out = { cash: 0, lines: [] }, R = RIVALS[NREAL], sd = e.street && R.side;
+  if (sd) {
+    if (sd.kind === 'lt') {
+      if (e.win) { save.lt = save.lt || {}; save.lt[sd.i] = 1; out.lines.push(['District', R.name + ' is beaten. ' + RIVALS[sd.i].name + ' will race you now']); }
+      else out.lines.push(['District', R.name + ' still guards ' + RIVALS[sd.i].name]);
+    } else if (sd.kind === 'co') {
+      if (!e.win && sd.stake) { const s = Math.min(save.cash, sd.stake); save.cash -= s; out.cash -= s; out.lines.push(['Callout', 'you paid ' + R.name + ' ' + money(s)]); }
+      else if (e.win) out.lines.push(['Callout', R.name + ' paid up']);
+      save.co = null;
+    } else {
+      if (!e.foul) { save.side = save.side || { day: dayKey(), done: {} }; if (e.win) save.side.done[sd.key] = 1; }
+      if (!e.win && sd.stake) { const s = Math.min(save.cash, sd.stake); save.cash -= s; out.cash -= s; out.lines.push(['Double or nothing', 'you paid ' + money(s)]); }
+      if (sd.angry && e.win) out.lines.push(['Crew grudge', 'the ' + DISTRICTS[sd.d].crew + ' won’t forget this']);
+    }
+    if (sd.d != null) {
+      const rep = save.rep || (save.rep = {}), before = repOf(sd.d); rep[sd.d] = Math.min(100, before + (e.win ? (sd.kind === 'lt' ? 25 : 12) : 3));
+      const after = repOf(sd.d);
+      if (before < 100 && after >= 100) { const b = Math.round(sxBase() * 5 / 50) * 50; save.cash += b; out.cash += b; out.lines.push(['Rep maxed', 'you run ' + DISTRICTS[sd.d].n + ' · +' + money(b)]); }
+      else out.lines.push([DISTRICTS[sd.d].n + ' rep', after + '/100']);
+    }
+  }
+  if (save.co && !(sd && sd.kind === 'co')) { save.co.left--; if (save.co.left <= 0) { out.lines.push(['Callout', save.co.name + ' gave up waiting']); save.co = null; } }
+  /* sponsor goals */
+  const S = save.sp;
+  if (S && !e.foul) {
+    S.goals.forEach(g => { if (g.n >= g.need) return; const G = GOALS[g.id]; if (G && G.ok(e, g.x)) { g.n++; if (g.n >= g.need) { save.cash += S.pay; out.cash += S.pay; out.lines.push([spName(S.sp), 'goal done · +' + money(S.pay)]); } } });
+    if (S.goals.every(g => g.n >= g.need)) { const b = S.pay * 2; save.cash += b; out.cash += b; out.lines.push([spName(S.sp), 'contract complete · +' + money(b)]); save.spT = (save.spT || 0) + 1; save.sp = null; }
+  }
+  /* TJ's jobs */
+  const J = save.jobs && save.jobs.day === dayKey() ? save.jobs : null;
+  if (J && !e.foul) J.list.forEach(j => { const T = JOBS[j.id]; if (j.done || !T.ok) return; if (T.ok(e, j.x)) { j.done = true; save.cash += j.pay; out.cash += j.pay; out.lines.push(['TJ’s job', T.txt(j.x).split(':')[0] + ' done · +' + money(j.pay)]); } });
+  /* maybe a new callout */
+  if (!(sd && sd.kind === 'co')) { const c = coMaybe(); if (c) out.lines.push(['New text', c.name + ': “' + c.msg + '”']); }
+  return out;
+}
+const spName = id => (SPONSORS.find(s => s.id === id) || { n: 'Sponsor' }).n;
+
+/* ---- Race tab: district board and callout ---- */
+function renderDistrict() {
+  const B = $('distCard'); if (!B || !PD) return; B.textContent = '';
+  if (save.co) {
+    const c = save.co, box = mk('div', 'cobox');
+    box.appendChild(mk('div', 'coh', '\u{1F4F1} Text from ' + c.name));
+    box.appendChild(mk('p', 'comsg', '“' + c.msg + '”'));
+    box.appendChild(mk('p', 'cosub', (c.stake ? 'Win ' + money(c.stake) + ' of theirs, lose ' + money(c.stake) + ' of yours. ' : 'No cash, the crowd pays ' + money(c.prize) + '. ') + 'Expires after ' + c.left + ' more race' + (c.left === 1 ? '' : 's') + '.'));
+    const row = mk('div', 'pkrow'), a = mk('button', 'cta', 'Accept'), x = mk('button', 'cta alt', 'Ignore');
+    a.type = x.type = 'button'; a.onclick = startCo; x.onclick = () => { save.co = null; persist(); renderGarage(); };
+    row.appendChild(a); row.appendChild(x); box.appendChild(row); B.appendChild(box);
+  }
+  const fi = frontier(), d = distOf(fi), D = DISTRICTS[d], card = mk('div', 'distbox');
+  card.style.setProperty('--dc', D.col);
+  const hd = mk('div', 'disth'); hd.appendChild(mk('b', null, D.n)); hd.appendChild(mk('span', null, D.crew + ' territory'));
+  card.appendChild(hd);
+  const rp = repOf(d), bar = mk('div', 'repbar'), fill = mk('i'); fill.style.width = rp + '%'; bar.appendChild(fill); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'District rep'); bar.setAttribute('aria-valuenow', String(rp)); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100');
+  card.appendChild(mk('div', 'replbl', 'Rep ' + rp + '/100' + (rp >= 100 ? ' · you run these streets' : ' · max it for a ' + money(Math.round(sxBase() * 5 / 50) * 50) + ' bonus')));
+  card.appendChild(bar);
+  if (fi > 0 && !ltOk(fi)) {
+    const row = mk('div', 'distrow lt'), info = mk('div');
+    info.appendChild(mk('b', null, 'Lt. ' + LT_NAMES[fi])); info.appendChild(mk('small', null, 'Guards ' + RIVALS[fi].name + '. Beat them to unlock the race. About ' + ltBaseEt(fi).toFixed(1) + ' s · ' + money(Math.max(200, Math.round(RIVALS[fi].prize * 0.4 / 5) * 5))));
+    const bt = mk('button', 'cta', 'Race'); bt.type = 'button'; bt.onclick = () => startLt(fi);
+    row.appendChild(info); row.appendChild(bt); card.appendChild(row);
+  }
+  sideToday(d).forEach(s => {
+    const K = SIDE_KINDS[s.kind], row = mk('div', 'distrow' + (s.done ? ' done' : '')), info = mk('div');
+    info.appendChild(mk('b', null, (s.done ? '✓ ' : '') + K.n + ' · ' + s.name)); info.appendChild(mk('small', null, K.tip + ' · ' + money(Math.round(sxBase() * K.mult / 5) * 5)));
+    const bt = mk('button', 'cta alt', s.done ? 'Done' : 'Race'); bt.type = 'button'; bt.disabled = s.done; bt.onclick = () => startSide(d, s);
+    row.appendChild(info); row.appendChild(bt); card.appendChild(row);
+  });
+  card.appendChild(mk('div', 'olnote', 'Side races refresh every day.'));
+  B.appendChild(card);
+}
+
+/* ---- Events tab: TJ's board and the sponsor ---- */
+function renderJobs() {
+  const B = $('jobCard'); if (!B || !PD) return; B.textContent = '';
+  B.appendChild(mk('div', 'dtitle', 'TJ’s board'));
+  const J = jobsToday(), box = mk('div', 'chal');
+  J.list.forEach(j => {
+    const T = JOBS[j.id], row = mk('div', j.done ? 'ok' : ''); row.appendChild(mk('span', null, (j.done ? '✓ ' : '') + T.txt(j.x) + ' · ' + money(j.pay)));
+    if (!j.done && T.claim) { const b = mk('button', 'cta alt sm', T.claim(j.x) ? 'Hand it in' : 'Not yet'); b.type = 'button'; b.disabled = !T.claim(j.x); b.onclick = () => { j.done = true; save.cash += j.pay; persist(); sfxCoin(); renderGarage(); callout('TJ paid you ' + money(j.pay), 'good'); }; row.appendChild(b); }
+    box.appendChild(row);
+  });
+  B.appendChild(box); B.appendChild(mk('p', 'dtxt', 'New jobs every day.'));
+  B.appendChild(mk('div', 'dtitle', 'Sponsor'));
+  const S = save.sp;
+  if (S) {
+    const sp = SPONSORS.find(x => x.id === S.sp) || SPONSORS[0], h = mk('p', 'dtxt'); const nb = mk('b', null, sp.n); nb.style.color = sp.col; h.appendChild(nb); h.appendChild(document.createTextNode(' · contract ' + (S.tier + 1) + ' · ' + money(S.pay) + ' a goal, ' + money(S.pay * 2) + ' to finish'));
+    B.appendChild(h); const gb = mk('div', 'chal');
+    S.goals.forEach(g => { const G = GOALS[g.id], row = mk('div', g.n >= g.need ? 'ok' : ''); row.appendChild(mk('span', null, (g.n >= g.need ? '✓ ' : '') + G.txt(g.need, g.x) + ' · ' + Math.min(g.n, g.need) + '/' + g.need)); gb.appendChild(row); });
+    B.appendChild(gb);
+    const q = mk('button', 'cta alt sm', 'Drop this sponsor'); q.type = 'button'; q.onclick = () => { if (!q.dataset.sure) { q.dataset.sure = 1; q.textContent = 'Tap again to drop'; return; } save.sp = null; persist(); renderGarage(); }; B.appendChild(q);
+  } else {
+    B.appendChild(mk('p', 'dtxt', 'Pick a sponsor. Each pays for every goal you hit, plus a bonus when the contract is done.'));
+    spOffers().forEach(o => {
+      const sp = SPONSORS.find(x => x.id === o.sp), card = mk('div', 'spoffer'), h = mk('b', null, sp.n); h.style.color = sp.col; card.appendChild(h);
+      const tier = save.spT || 0; card.appendChild(mk('small', null, o.goals.map(id => { const g = mkGoal(id, tier); return GOALS[id].txt(g.need, g.x); }).join(' · ')));
+      const b = mk('button', 'cta alt sm', 'Sign'); b.type = 'button'; b.onclick = () => spTake(o); card.appendChild(b); B.appendChild(card);
+    });
+  }
+}
 function newRace() {
   rec = []; recAcc = 0; if (replay) stopReplay();
   if (condStale) { COND = rollCond(); condStale = false; }
@@ -2873,6 +3114,8 @@ function newRace() {
   const TN = rivalTune(save.rival, PD); opp.power *= TN.pw; opp.mu *= TN.mu; opp.tune = TN;
   opp.power *= 1 + (Math.random() - 0.5) * 0.024; /* a touch of power variance */
   brainOpp(opp, r, TN, slipOn() || rmLvl(save.rival) >= 3); /* reaction, launch rpm, shifting and mood come from the rival's brain */
+  if (isStreet() && r.side && r.side.angry) { opp.rt = Math.max(0.004, opp.rt - 0.005); opp.power *= 1.015; opp.target += 250 * (opp.eng.red / 7500); opp.missP = (opp.missP || 0) + 0.03; }
+  if (isStreet() && r.side && r.side.head) opp.rt = Math.max(-1.35, opp.rt - r.side.head);
   if (MU.kind === 'hcp') opp.rt = Math.max(-1.35, opp.rt + MU.off);
   if (BRK.on) opp.rt = Math.max(-1.35, opp.rt + (BRK.pd - BRK.od)); /* bracket: the slower dial leaves first */
   lcAdj = 1; goArmed = false;
@@ -4132,8 +4375,8 @@ function endRace(wasFoul) {
   if (GHOST) { ghostEnd(wasFoul); return; }
   syncWear(); burnUI(false); phase = 'done'; setGas(false); setHint(''); setTimeout(sfxShutdown, 900); if (tutOn() && !wasFoul) { save.seen.tut = 1; persist(); } coachOff(); coachKey = '';
   const rv = RIVALS[save.rival], rvIdx = save.rival, mu = MU || { kind: 'even', off: 0 };
-  let slipRes = null, wearTot = 0, wearAdd = 0, firstWin = false, win = false, margin = 0, prize = 0, newBest = false, unlockedNext = null, unlockList = [], pET = null, rivBest = false, starBonus = 0, starNew = [], dailyBonus = 0, gateNote = false, condBonus = 0, chDone = [], chBonus = 0, amBonus = 0, amNote = '', rupNote = '', bkR = null, oT = Infinity, oET = null;
-  if (wasFoul) { meRecord(true); h2hRecord(rvIdx, false); }
+  let ltNext = -1, slipRes = null, wearTot = 0, wearAdd = 0, firstWin = false, win = false, margin = 0, prize = 0, newBest = false, unlockedNext = null, unlockList = [], pET = null, rivBest = false, starBonus = 0, starNew = [], dailyBonus = 0, gateNote = false, condBonus = 0, chDone = [], chBonus = 0, amBonus = 0, amNote = '', rupNote = '', bkR = null, oT = Infinity, oET = null, sxRes = null;
+  if (wasFoul) { meRecord(true); h2hRecord(rvIdx, false); try { sxRes = sxAfterRace({ win: false, foul: true, street: rvIdx >= NREAL, pET: null, mph: null, rt: -1, margin: 0, grade: '' }); } catch (_) {} persist(); }
   if (!wasFoul) {
     const dead = !!player.blown;
     recordTail(dead);
@@ -4152,7 +4395,7 @@ function endRace(wasFoul) {
       prize = street || first ? rv.prize : Math.round(rv.prize * 0.35 / 5) * 5;
       if (!street) rupNote = rupAfter(rvIdx);
       if (!street) { save.wins[save.rival] = true; if (!save.rw) save.rw = {}; save.rw[rvIdx] = Math.min(9, (save.rw[rvIdx] || 0) + 1); } firstWin = first;
-      if (first && save.rival < NREAL - 1) { save.rival += 1; if (gated(save.rival)) { save.rival -= 1; gateNote = true; } else unlockedNext = RIVALS[save.rival].name; }
+      if (first && save.rival < NREAL - 1) { save.rival += 1; if (gated(save.rival)) { save.rival -= 1; gateNote = true; } else if (!ltOk(save.rival)) { unlockedNext = null; ltNext = save.rival; } else unlockedNext = RIVALS[save.rival].name; }
       if (first) { const nb = Object.keys(save.wins).filter(k => save.wins[k]).length; CARS.filter(c => c.req === nb && !save.ownedCars.includes(c.id)).forEach(c => unlockList.push({ kind: 'car', car: c })); if (unlockedNext) unlockList.unshift({ kind: 'rival', rv: RIVALS[save.rival] }); }
     } else prize = Math.round(rv.prize * (street ? 0.05 : 0.1) / 5) * 5;
     if (mu.kind === 'hcp') prize = Math.round(prize * 0.8 / 5) * 5;
@@ -4170,6 +4413,7 @@ function endRace(wasFoul) {
     { const ev = { win, dead: !!player.blown, margin, grade: player.grade, nos: player.nosLeft < player.nosShots, cond: COND && COND.id }; chDone = challengeCheck(ev); chBonus = chDone.reduce((a, c) => a + c.reward, 0); }
     prize += starBonus + dailyBonus + chBonus; condStale = true;
     save.cash += prize;
+    try { sxRes = sxAfterRace({ win, foul: false, street, pET: dead ? null : pET, mph: !dead && player.marks[1320] ? player.marks[1320].v : null, rt: player.t0, margin, grade: player.grade }); } catch (_) {}
     { const hs = Math.max(0.5, Math.min(1.5, ((player.eng && player.eng.rho) || 0.7) / 0.8)); save.soak = Math.min(1, soakNow() + 0.3 * hs + (player.nosLeft < player.nosShots ? 0.08 : 0)); save.soakT = Date.now(); }
     if (slipOn()) slipRes = settleSlip(win);
     persist();
@@ -4227,7 +4471,9 @@ function endRace(wasFoul) {
     { const ms = SG ? '' : oppMistake(opp); if (ms && isFinite(oT)) pay += '<span>' + esc(rv.name) + ' <em>' + esc(ms.toLowerCase()) + '</em></span>'; }
     if (rupNote) pay += '<span>' + esc(rv.name) + ' comes back with <em>' + esc(rupNote.toLowerCase()) + '</em></span>';
     if (SG) pay += '<span>Online racer <em>' + esc(SG.name) + '\u2019s real run</em></span>';
+    if (ltNext >= 0) pay += '<span>Next <em>beat Lt. ' + esc(LT_NAMES[ltNext]) + ' to unlock ' + esc(RIVALS[ltNext].name) + '</em></span>';
   }
+  if (sxRes) sxRes.lines.forEach(l => { pay += '<span>' + esc(l[0]) + ' <em>' + esc(l[1]) + '</em></span>'; });
   $('pay').innerHTML = pay;
   if (!wasFoul) save.adRaces = (save.adRaces || 0) + 1;
   renderAdRow({ prize: wasFoul ? 0 : prize, dead: !wasFoul && !!player.blown, eng: save.eng, gate: gateNote, rate: !wasFoul && firstWin && !save.seen.rated && Object.keys(save.wins).filter(k => save.wins[k]).length >= 2 });
@@ -4323,7 +4569,7 @@ function challengesToday() {
   }
   return save.ch;
 }
-const chReward = () => Math.max(400, Math.round(RIVALS[Math.min(save.rival, NREAL - 1)].prize * 0.3 / 50) * 50);
+const chReward = () => Math.max(400, Math.round(RIVALS[save.rival >= NREAL ? Math.min(NREAL - 1, save.rivalBack | 0) : save.rival].prize * 0.3 / 50) * 50); /* street races use the ladder rival you came from, not the street slot */
 function challengeCheck(ev) {
   const ch = challengesToday(), out = [];
   ch.list.forEach(it => { if (it.done) return; const t = CH_T.find(x => x.id === it.id); if (!t) return;
@@ -4365,7 +4611,7 @@ function renderGarage() {
   PD = playerDesc();
   const MUS = RIVALS.map((r, i) => matchup(PD, i)), okAt = i => unlocked(i) && MUS[i].kind !== 'out';
   if (!okAt(save.rival)) { let best = -1, bd = 1e9; RIVALS.forEach((r, i) => { if (i < NREAL && okAt(i) && Math.abs(PD.et - r.est) < bd) { bd = Math.abs(PD.et - r.est); best = i; } }); if (best >= 0) { save.rival = best; persist(); } }
-  renderClass(); renderDaily(); renderAM(); try { renderBracket(); } catch (_) {} renderStore(); try { renderOnline(); } catch (_) {} try { renderPinks(); } catch (_) {}
+  renderClass(); renderDaily(); renderAM(); try { renderBracket(); } catch (_) {} try { renderDistrict(); } catch (_) {} try { renderJobs(); } catch (_) {} renderStore(); try { renderOnline(); } catch (_) {} try { renderPinks(); } catch (_) {}
   $('cash').textContent = money(save.cash);
   const L = $('rivalList'); L.textContent = '';
   { const b = document.createElement('button'), R = RIVALS[NREAL], on = isStreet(); b.type = 'button'; b.className = 'rival street' + (on ? ' sel' : ''); b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -4393,7 +4639,7 @@ function renderGarage() {
     b.disabled = !open && !gated(i);
     b.setAttribute('aria-pressed', save.rival === i ? 'true' : 'false');
     const add = (cls, t) => { const s = document.createElement('span'); s.className = cls; s.textContent = t; b.appendChild(s); };
-    add('rn', r.name); add('rp', gated(i) ? 'Full game' : !open ? 'Locked' : save.wins[i] ? 'Beaten · ' + money(Math.round(r.prize * 0.35 / 5) * 5) : money(r.prize));
+    add('rn', r.name); add('rp', gated(i) ? 'Full game' : unlocked0(i) && !ltOk(i) ? 'Beat Lt. ' + LT_NAMES[i] : !open ? 'Locked' : save.wins[i] ? 'Beaten · ' + money(Math.round(r.prize * 0.35 / 5) * 5) : money(r.prize));
     add('rc', r.car); { let tn = null; try { tn = rivalTune(i, playerDesc()); } catch (_) {} const te = tn ? tn.est : r.est; add('re', 'PR ' + (Math.abs(te - r.est) > 0.005 ? prOf(te) : r.pr) + ' · about ' + te.toFixed(1) + ' s'); }
     { const k = document.createElement('span'), cl = CLS_BY[RIVAL_CLS[i]], mu = MUS[i]; k.className = 'rk';
       const dot = document.createElement('i'); dot.style.background = cl.col; k.appendChild(dot); k.appendChild(document.createTextNode(cl.name));
