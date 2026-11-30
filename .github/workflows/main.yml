@@ -116,8 +116,9 @@ jobs:
           GRADLEEOF
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
-          WANT=$(keytool -list -v -keystore "$KS" -storepass android | grep -m1 'SHA256:' | awk '{print $2}')
-          GOT=$(keytool -printcert -jarfile app/build/outputs/apk/debug/app-debug.apk | grep -m1 'SHA256:' | awk '{print $2}')
+          WANT=$(keytool -list -v -keystore "$KS" -storepass android | grep -m1 'SHA256:' | awk '{print $2}' | tr -d ':' | tr 'A-F' 'a-f')
+          SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          GOT=$("$SIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep -m1 'SHA-256 digest' | awk '{print $NF}')
           echo "test key $WANT"; echo "apk key  $GOT"
           [ "$WANT" = "$GOT" ] || { echo "Test APK is not signed with tools/debug.keystore"; exit 1; }
       - uses: actions/upload-artifact@v4
