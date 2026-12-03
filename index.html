@@ -351,6 +351,7 @@ body { background: var(--night); }
 .bhead .kv small { display: block; color: var(--muted); font: 600 11px var(--f-body); letter-spacing: .08em; text-transform: uppercase; }
 .bhead .kv b { font: 600 13px var(--f-mono); color: var(--paper); }
 .rel { font: 500 13px var(--f-body); color: var(--muted); } .rel b { font-weight: 700; } .rel.ok b { color: #5be08a; } .rel.warn b { color: #ffc24a; } .rel.bad b { color: #ff6b78; }
+.stockpal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 2px; } .stockpal .sp { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); padding: 0; cursor: pointer; } .stockpal .sp.on { border-color: #fff; box-shadow: 0 0 0 2px #ff3b6e; } .stockpal span { font: 600 11px var(--f-mono); color: var(--muted); margin-left: 2px; }
 .stress { display: grid; gap: 4px; } .sr { display: grid; grid-template-columns: 150px 1fr 40px; gap: 8px; align-items: center; font: 500 12px var(--f-body); color: var(--muted); }
 .sr > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sr .trk { height: 6px; background: #151c52; border-radius: 3px; overflow: hidden; } .sr .fil { height: 100%; background: #3fa66a; } .sr .fil.hot { background: #e0a82e; } .sr .fil.over { background: #e04a5a; } .sr em { font: 600 11px var(--f-mono); font-style: normal; text-align: right; }
 .warnline { color: #ffc24a; font: 600 12px var(--f-body); }
@@ -4705,7 +4706,7 @@ function drawCarThumb(cv, car, build) {
     ctx.fillStyle = '#1a2240'; ctx.fillRect(0, h * 0.86, w, h * 0.14);
   }
   const dummy = { x: 4.4 + (w / ppm - 4.4) / 2, a: 0, wang: 0.3, flame: 0, nos: 0, finished: false, v: 0 };
-  car.trim.img = kitImg(car.id) || car.trim.img; car.trim.tint = tintSpec(car.id); car.trim.brush = brushOf(car.id); car.trim.rh = rhOf(car.id); car.trim.wp = wheelP(car.id); car.trim.dr = DRV(car.drive); car.trim.ws = wheelSz(car.id); car.trim.cc = calOf(car.id); car.trim.gt = gtOf(car.id);
+  car.trim.img = kitImg(car.id) || car.trim.img; car.trim.tint = build && build._tint !== undefined ? tintOfVal(build._tint) : tintSpec(car.id); car.trim.brush = brushOf(car.id); car.trim.rh = rhOf(car.id); car.trim.wp = wheelP(car.id); car.trim.dr = DRV(car.drive); car.trim.ws = wheelSz(car.id); car.trim.cc = calOf(car.id); car.trim.gt = gtOf(car.id);
   drawCar(dummy, h * 0.86, 1, build.paint, BODIES[build.body].roof, build.glow, build.stripe, build.wheels, car.trim);
   ctx = sctx; W = sW; H = sH; ppm = sp; camX = sc;
 }
@@ -4718,19 +4719,43 @@ function carWorth(c, b) {
   } catch (e) {}
   return w;
 }
+/* factory colors each car can be bought in; the first is the default */
+const STOCK_PAINT = {"ek9":[["#ece6d3","Championship White"],["#1b1f2c","Black Pearl"],["#c8202e","Milano Red"],["#d8c23a","Sunlight Yellow"]],"dc2":[["#ffd24a","Phoenix Yellow"],["#ece6d3","Championship White"],["#c8202e","Milano Red"],["#1b1f2c","Flamenco Black"]],"s15":[["#1b1f2c","Super Black"],["#ece6d3","Pearl White"],["#d9c23a","Lightning Yellow"],["#3a6fd8","Bayside Blue"],["#a8aab4","Sparkling Silver"]],"fd":[["#e0344b","Vintage Red"],["#1b1f2c","Brilliant Black"],["#ece6d3","Chaste White"],["#d8c23a","Competition Yellow"],["#4a6b9a","Montego Blue"]],"evo":[["#e0344b","Rally Red"],["#ece6d3","Scotia White"],["#1b1f2c","Pyrenees Black"],["#3a6fd8","Lightning Blue"]],"sti":[["#1d3fb8","World Rally Blue"],["#ece6d3","Pure White"],["#a8aab4","Platinum Silver"],["#1b1f2c","Obsidian Black"]],"supra":[["#1d3fb8","Blue Mica"],["#ece6d3","Super White"],["#e0344b","Renaissance Red"],["#1b1f2c","Black"],["#a8aab4","Quicksilver"]],"r34":[["#a8aab4","Sonic Silver"],["#3a6fd8","Bayside Blue"],["#1b1f2c","Black Pearl"],["#ece6d3","White Pearl"],["#7a3aa8","Midnight Purple"]],"fox":[["#1b1f2c","Black"],["#c8202e","Bright Red"],["#ece6d3","Oxford White"],["#2f4fa8","Deep Shadow Blue"],["#a8aab4","Silver Clearcoat"]],"iroc":[["#e0344b","Bright Red"],["#1b1f2c","Black"],["#ece6d3","White"],["#d9c23a","Bright Yellow"],["#a8aab4","Silver"]],"s10":[["#1b1f2c","Onyx Black"],["#ece6d3","Summit White"],["#c8202e","Victory Red"],["#2f4fa8","Indigo Blue"]],"chevelle":[["#1f6b3a","Fathom Green"],["#1b1f2c","Tuxedo Black"],["#c8202e","Cranberry Red"],["#ffa83d","Hugger Orange"],["#ece6d3","Ermine White"]],"z28":[["#1d3fb8","Bright Blue"],["#1b1f2c","Black"],["#c8202e","Bright Red"],["#ece6d3","Arctic White"],["#a8aab4","Sebring Silver"]],"camss":[["#ece6d3","Arctic White"],["#1b1f2c","Onyx Black"],["#c8202e","Bright Rallye Red"],["#a8aab4","Sebring Silver"],["#2f4fa8","Navy Blue"]],"caprice":[["#1b1f2c","Black"],["#2f3f6a","Dark Blue"],["#a8aab4","Silver"],["#ece6d3","White"],["#6a1f2b","Dark Cherry"]],"c442":[["#ffa83d","Hugger Orange"],["#c8202e","Matador Red"],["#1b1f2c","Black"],["#ece6d3","Cameo White"],["#2f4fa8","Royal Blue"]],"gt":[["#4a4f5c","Magnetic Gray"],["#c8202e","Race Red"],["#1b1f2c","Shadow Black"],["#ece6d3","Oxford White"],["#2f6bff","Grabber Blue"]],"hellcat":[["#a8182b","TorRed"],["#1b1f2c","Pitch Black"],["#ece6d3","White Knuckle"],["#8fdc3a","Sublime Green"],["#6a2fa8","Plum Crazy"]],"cutsup":[["#8b5cf6","Dark Royal"],["#1b1f2c","Black"],["#ece6d3","White"],["#6a1f2b","Burgundy"],["#a8aab4","Silver"]],"gprix":[["#ece6d3","White"],["#1b1f2c","Black"],["#6a1f2b","Maroon"],["#2f4fa8","Light Royal Blue"]],"monte":[["#2f6bff","Bright Blue"],["#1b1f2c","Black"],["#ece6d3","White"],["#c8202e","Bright Red"],["#a8aab4","Silver"]],"elcam":[["#1fc9b0","Aqua"],["#1b1f2c","Tuxedo Black"],["#c8202e","Cranberry Red"],["#ece6d3","Cameo White"]],"regal":[["#e0344b","Red"],["#1b1f2c","Black"],["#ece6d3","White"],["#a8aab4","Silver"]],"gnat":[["#1b1f2c","Black"]],"cvic":[["#1b1f2c","Black"],["#ece6d3","White"],["#a8aab4","Silver Birch"],["#2f3f6a","Dark Blue"],["#6a1f2b","Toreador Red"]],"g35":[["#a8182b","Sunset Red"],["#1b1f2c","Black Obsidian"],["#ece6d3","Ivory Pearl"],["#a8aab4","Brilliant Silver"],["#2f4fa8","Twilight Blue"]],"fk8":[["#ece6d3","Championship White"],["#c8202e","Rallye Red"],["#1b1f2c","Crystal Black"],["#2f4fa8","Aegean Blue"],["#a8aab4","Polished Metal"]],"e92":[["#2f6bff","Interlagos Blue"],["#ece6d3","Alpine White"],["#1b1f2c","Jet Black"],["#a8aab4","Silverstone"],["#c8202e","Melbourne Red"]],"r35":[["#a8aab4","Super Silver"],["#ece6d3","Pearl White"],["#1b1f2c","Jet Black"],["#c8202e","Solid Red"],["#2f6bff","Bayside Blue"]],"blz":[["#1f4f8a","Bright Blue"],["#c8202e","Apple Red"],["#ece6d3","Frost White"],["#1b1f2c","Onyx Black"],["#3a5a3a","Forest Green"]],"e46":[["#3a7a3a","Imola Green"],["#a8aab4","Titanium Silver"],["#1b1f2c","Jet Black"],["#2f4fa8","Laguna Seca Blue"],["#ece6d3","Alpine White"]],"chg":[["#ff6a00","Go Mango"],["#1b1f2c","Pitch Black"],["#a8182b","TorRed"],["#ece6d3","White Knuckle"],["#2f4fa8","IndiGo Blue"]],"dkh":[["#14161f","Shadow Black"],["#2f6bff","Blue Ember"],["#ece6d3","Oxford White"],["#c8202e","Race Red"],["#4a4f5c","Carbonized Gray"]],"zl1":[["#5f636b","Primer"],["#ece6d3","Summit White"],["#1b1f2c","Black"],["#c8202e","Red Hot"],["#2f6bff","Hyper Blue"],["#a8aab4","Silver Ice"]],"zr1":[["#5f636b","Primer"],["#2f6bff","Jetstream Blue"],["#1b1f2c","Black"],["#ece6d3","Arctic White"],["#c8202e","Torch Red"],["#d9c23a","Velocity Yellow"]],"vpr":[["#5f636b","Primer"],["#ece6d3","Gloss White"],["#1b1f2c","Venom Black"],["#c8202e","Adrenaline Red"],["#d9c23a","Yellow Jacket"],["#2f6bff","GTS Blue"]],"hur":[["#9be81a","Verde Mantis"],["#ffa83d","Arancio Borealis"],["#ece6d3","Bianco Monocerus"],["#1b1f2c","Nero Noctis"],["#d9c23a","Giallo Midas"]]};
+const dealPick = {};
+const stockList = c => STOCK_PAINT[c.id] || [[c.paint, 'Factory']];
+/* a factory color as a paint value for the sprite cars: hue and saturation for colors, the Black/White/Silver finishes for neutrals, Stock for primer */
+function stockTint(hx, nm) {
+  if (/primer/i.test(nm || '')) return 0;
+  const r = parseInt(hx.slice(1, 3), 16) / 255, g = parseInt(hx.slice(3, 5), 16) / 255, b = parseInt(hx.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  const sat = d < 1e-6 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  if (l < 0.18) return 9; if (sat < 0.18 || d < 0.12) return l > 0.75 ? 10 : 11;
+  let h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = Math.round(h * 60);
+  return { h, s: Math.round(Math.max(0.5, Math.min(0.9, sat)) * 100) / 100 };
+}
+const stockTintOf = (c, hx) => { const p = stockList(c).find(q => q[0] === hx); return stockTint(hx, p ? p[1] : ''); };
+const stockPick = c => { const L = stockList(c); return L.some(p => p[0] === dealPick[c.id]) ? dealPick[c.id] : L[0][0]; };
+function stockSwatches(c, build, cvs) {
+  const L = stockList(c); if (L.length < 2) return null;
+  const sw = document.createElement('div'); sw.className = 'stockpal'; const lb = document.createElement('span');
+  L.forEach(([hx, nm]) => { const d = document.createElement('button'); d.type = 'button'; d.className = 'sp' + (hx === build.paint ? ' on' : ''); d.style.background = hx; d.title = nm; d.setAttribute('aria-label', 'Factory color ' + nm);
+    d.onclick = ev => { ev.stopPropagation(); dealPick[c.id] = hx; build.paint = hx; build._tint = stockTint(hx, nm); sw.querySelectorAll('.sp').forEach(x => x.classList.toggle('on', x === d)); lb.textContent = nm; drawCarThumb(cvs, c, build); };
+    sw.appendChild(d); });
+  lb.textContent = (L.find(p => p[0] === build.paint) || L[0])[1]; sw.appendChild(lb); return sw;
+}
 function renderCars() {
   const box = $('carList'), own = $('ownList'); box.textContent = ''; own.textContent = '';
   [box, own].forEach(bx => { const gc = document.createElement('div'); gc.className = 'us'; gc.style.cssText = 'margin:0 0 8px;font-weight:700'; gc.textContent = 'Garage ' + save.ownedCars.length + ' of ' + GARAGE_MAX + ' cars' + (garageFull() ? ' \u00b7 full: sell one to buy another' : ''); bx.appendChild(gc); });
   const beaten = Object.keys(save.wins).filter(k => save.wins[k]).length;
   CARS.forEach(c => {
     const owned = save.ownedCars.includes(c.id), on = save.car === c.id, open = beaten >= c.req || iapOn('dealer');
-    const build = on ? pickBuild() : (save.cars[c.id] || freshBuild(c));
+    const build = on ? pickBuild() : owned ? (save.cars[c.id] || freshBuild(c)) : Object.assign({}, save.cars[c.id] || freshBuild(c), { paint: stockPick(c), _tint: stockTintOf(c, stockPick(c)) });
     const row = document.createElement('div'); row.className = 'up' + (on ? ' sel' : '') + (!owned && !open ? ' locked' : '');
     const left = document.createElement('div');
     const n = document.createElement('div'); n.className = 'un'; n.textContent = c.name;
     const t = document.createElement('div'); t.className = 'ut'; t.textContent = c.tag;
     const cvs = document.createElement('canvas'); cvs.className = 'thumb'; cvs.setAttribute('aria-label', c.name + ' preview');
     left.appendChild(n); left.appendChild(t); left.appendChild(cvs);
+    if (!owned && !on) { const sw = stockSwatches(c, build, cvs); if (sw) left.appendChild(sw); }
     const sp = buildSpec(build, c), e = estimateSpec(sp);
     const st = document.createElement('div'); st.className = 'us';
     st.textContent = c.drive + ' · ' + (CAR.mass + sp.eng.mass) + ' kg · ' + engOf(build).name + ' · PR ' + prOf(e.et);
@@ -4743,7 +4768,7 @@ function renderCars() {
     b.onclick = () => {
       if (!owned) {
         if (!open || save.cash < c.price || garageFull()) return;
-        save.cash -= c.price; save.ownedCars.push(c.id); (save.carAt = save.carAt || {})[c.id] = Date.now(); save.cars[c.id] = freshBuild(c); markFab(c.id, c.eng);
+        save.cash -= c.price; save.ownedCars.push(c.id); (save.carAt = save.carAt || {})[c.id] = Date.now(); save.cars[c.id] = freshBuild(c); save.cars[c.id].paint = stockPick(c); (save.tints = save.tints || {})[c.id] = stockTintOf(c, stockPick(c)); markFab(c.id, c.eng);
         if (!save.owned.includes(c.eng)) save.owned.push(c.eng);
       }
       switchCar(c.id);
@@ -6476,8 +6501,9 @@ function openBrush() {
 }
 function tintSpec(cid) { const sp = tintSpec0(cid); if (sp && save.gloss && save.gloss[cid]) { sp.g = 1; sp.k += 'g'; if (save.gloss[cid] === 2) { sp.gl = 1; sp.k += 'L'; } if (save.gloss[cid] === 3) { sp.pl = 1; sp.k += 'P'; } if (save.gloss[cid] === 4) { sp.gx = 1; sp.k += 'X'; } if (save.gloss[cid] === 5) { sp.cm = 1; sp.k += 'C'; } } return sp; }
 /* factory colors for cars whose sprites are drawn in primer gray */
-const DEF_TINT = { cvic: 9, g35: 1, fk8: 10, e92: 6, r35: 11, blz: 1, e46: 6, chg: 9, dkh: 10, hur: 11, vpr: 10, zl1: 9, zr1: 10 };
-function tintSpec0(cid) { if (NOPAINT[cid]) return null; const t = save.tints && save.tints[cid] != null ? save.tints[cid] : DEF_TINT[cid]; if (t == null) return null; if (typeof t === 'object') return t.h == null ? null : { h: t.h, s: t.s || .75, k: 'h' + t.h + '_' + (t.s || .75) }; const o = TINTS[t] && TINTS[t][1]; return o ? Object.assign({ k: 't' + t }, o) : null; }
+const DEF_TINT = { cvic: 9, g35: 1, fk8: 10, e92: 6, r35: 11, blz: 1, e46: 6, chg: 9, dkh: 10, hur: 11 };
+function tintSpec0(cid) { if (NOPAINT[cid]) return null; return tintOfVal(save.tints && save.tints[cid] != null ? save.tints[cid] : DEF_TINT[cid]); }
+function tintOfVal(t) { if (t == null) return null; if (typeof t === 'object') return t.h == null ? null : { h: t.h, s: t.s || .75, k: 'h' + t.h + '_' + (t.s || .75) }; const o = TINTS[t] && TINTS[t][1]; return o ? Object.assign({ k: 't' + t }, o) : null; }
 function paintImg(key, tn, im) {
   const ck = key + tn.k, hit = TINT_CACHE[ck]; if (hit) return hit;
   if (!im.complete || !im.naturalWidth) return im;
@@ -7459,13 +7485,14 @@ function showStarter() {
   const box = $('starterList'); box.textContent = '';
   const list = CARS.filter(c => c.starter);
   list.forEach(c => {
-    const build = freshBuild(c);
+    const build = Object.assign(freshBuild(c), { paint: stockPick(c), _tint: stockTintOf(c, stockPick(c)) });
     const row = document.createElement('div'); row.className = 'up';
     const left = document.createElement('div');
     const n = document.createElement('div'); n.className = 'un'; n.textContent = c.name;
     const t = document.createElement('div'); t.className = 'ut'; t.textContent = c.tag;
     const cvs = document.createElement('canvas'); cvs.className = 'thumb'; cvs.setAttribute('aria-label', c.name + ' preview');
     left.appendChild(n); left.appendChild(t); left.appendChild(cvs);
+    { const sw = stockSwatches(c, build, cvs); if (sw) left.appendChild(sw); }
     const sp = buildSpec(build, c), e = estimateSpec(sp);
     const st = document.createElement('div'); st.className = 'us';
     st.textContent = c.drive + ' · ' + (CAR.mass + sp.eng.mass) + ' kg · ' + engOf(build).name + ' · PR ' + prOf(e.et);
@@ -7473,7 +7500,7 @@ function showStarter() {
     b.setAttribute('aria-label', 'Choose ' + c.name + ' as your starter car');
     b.onclick = () => {
       if (!save.ownedCars.includes(c.id)) save.ownedCars.push(c.id); (save.carAt = save.carAt || {})[c.id] = Date.now();
-      save.cars[c.id] = freshBuild(c); markFab(c.id, c.eng);
+      save.cars[c.id] = freshBuild(c); save.cars[c.id].paint = stockPick(c); (save.tints = save.tints || {})[c.id] = stockTintOf(c, stockPick(c)); markFab(c.id, c.eng);
       if (!save.owned.includes(c.eng)) save.owned.push(c.eng);
       needStarter = false; $('starter').hidden = true;
       switchCar(c.id); setTimeout(introScene, 400);
