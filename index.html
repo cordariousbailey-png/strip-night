@@ -774,7 +774,7 @@ body, #app { background:#08080e; }
 .vs-side small { font: 700 13px var(--f-mono); color: #cbbfd8; letter-spacing: .06em; }
 .vs-side.me { color: #35d6ff; animation: vsL .5s cubic-bezier(.2,.9,.2,1) both; } .vs-side.foe { color: #ff3b5c; animation: vsR .5s .08s cubic-bezier(.2,.9,.2,1) both; }
 .vs-car { width: min(260px, 60vw); height: auto; aspect-ratio: 210 / 64; filter: drop-shadow(0 0 14px currentColor); }
-.vs-pic { width: min(150px, 28vh); image-rendering: pixelated; filter: drop-shadow(0 0 16px rgba(255,59,92,.6)); }
+.vs-pic { width: min(150px, 28vh); max-height: min(150px, 28vh); object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 0 16px rgba(255,59,92,.6)); }
 .vs-mid { position: relative; z-index: 2; display: grid; justify-items: center; gap: 10px; }
 .vs-vs { font: italic 900 clamp(54px, 15vw, 86px)/1 var(--f-display); color: #ffd24a; text-shadow: 0 0 26px rgba(255,210,74,.7), 3px 3px 0 #7a1a3a; animation: vsSlam .5s .45s cubic-bezier(.2,1.5,.3,1) both; }
 .vs-rows { display: grid; gap: 8px; width: min(380px, 92%); animation: fadeUp .4s .8s both; }
@@ -788,7 +788,7 @@ body, #app { background:#08080e; }
 @keyframes vsSlam { from { opacity: 0; transform: scale(3); } to { opacity: 1; transform: none; } }
 @media (orientation: landscape) and (max-height: 600px) {
   #vs { flex-direction: row; align-items: center; gap: 12px; padding-inline: max(24px, env(safe-area-inset-left)); }
-  .vs-side { flex: 1; } .vs-mid { flex: 1.1; } .vs-car { width: min(220px, 26vw); } .vs-pic { width: min(110px, 30vh); }
+  .vs-side { flex: 1; } .vs-mid { flex: 1.1; } .vs-car { width: min(220px, 26vw); } .vs-pic { width: min(110px, 30vh); max-height: min(110px, 30vh); }
   .vs-side b { font-size: clamp(24px, 7vh, 38px); }
 }
 @media (prefers-reduced-motion: reduce) { .vs-side, .vs-vs, .vs-rows, .vs-tap { animation: none !important; } }
