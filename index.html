@@ -2303,7 +2303,7 @@ const CARS = [
   { id: 'zl1', name: 'Arctic ZL', drive: 'Rear-drive', tag: 'The supercharged sixth-gen. 650 hp from a blown alloy 6.2, primed down and ready for the strip.', price: 62000, req: 11, mass: 1770, load: 0.55, cdA: 0.62, mu: 0.05, pwr: 1.08, eng: 'lt4', paint: '#5f636b', stripe: '#14161f', glow: '53,214,255', body: 0, trim: { img: 'zl1', len: 4.78 } },
   { id: 'zr1', name: 'Vette ZR', drive: 'Rear-drive', tag: 'The blue-devil C6 with a supercharged 6.2 and a window in the hood. Light, low and ferocious, primed down.', price: 70000, req: 11, mass: 1510, load: 0.52, cdA: 0.6, mu: 0.05, pwr: 1.1, eng: 'ls9', paint: '#5f636b', stripe: '#14161f', glow: '53,140,255', body: 0, trim: { img: 'zr1', len: 4.8 } },
   { id: 'vpr', name: 'Serpent ACR', drive: 'Rear-drive', tag: 'A front-engine 8.4-liter V10 track monster, primed down, with a giant wing and splitter. Brutal torque, tricky to launch.', price: 110000, req: 12, mass: 1520, load: 0.53, cdA: 0.66, mu: 0.07, pwr: 1.12, eng: 'v84', paint: '#5f636b', stripe: '#14161f', glow: '255,90,60', body: 0, trim: { img: 'vpr', len: 4.46 } },
-  { id: 'hur', name: 'Toro Uragano', drive: 'All-wheel drive', tag: 'A mid-engine V10 supercar. All-wheel drive, 8,500 rpm, and the loudest thing on the strip.', price: 95000, req: 12, mass: 1560, load: 0.85, cdA: 0.58, mu: 0.06, pwr: 1.18, eng: 'v52', paint: '#9be81a', stripe: '#14161f', glow: '155,232,26', body: 0, trim: { img: 'hur', len: 4.46 } }
+  { id: 'hur', name: 'Toro Uragano', drive: 'All-wheel drive', tag: 'A mid-engine V10 supercar. All-wheel drive, 8,500 rpm, and the loudest thing on the strip.', price: 135000, req: 12, mass: 1560, load: 0.85, cdA: 0.58, mu: 0.06, pwr: 1.04, eng: 'v52', paint: '#9be81a', stripe: '#14161f', glow: '155,232,26', body: 0, trim: { img: 'hur', len: 4.46 } }
 ];
 CARS.forEach(c => { if (c.price > 8000) c.price = Math.round(c.price * 1.8 / 100) * 100; });
 const PARTS = [
@@ -4742,7 +4742,11 @@ function stockSwatches(c, build, cvs) {
     sw.appendChild(d); });
   lb.textContent = (L.find(p => p[0] === build.paint) || L[0])[1]; sw.appendChild(lb); return sw;
 }
+/* a car you no longer own goes back to the dealer as it left the factory: forget its paint, wheels, kit and stance */
+const LOOK_KEYS = ['tints', 'gloss', 'brush', 'kit', 'rh', 'rimSz', 'wheelsP', 'calColor', 'gt'];
+function forgetLooks(id) { LOOK_KEYS.forEach(k => { if (save[k] && typeof save[k] === 'object') delete save[k][id]; }); }
 function renderCars() {
+  CARS.forEach(c => { if (!save.ownedCars.includes(c.id) && c.id !== save.car) forgetLooks(c.id); });
   const box = $('carList'), own = $('ownList'); box.textContent = ''; own.textContent = '';
   [box, own].forEach(bx => { const gc = document.createElement('div'); gc.className = 'us'; gc.style.cssText = 'margin:0 0 8px;font-weight:700'; gc.textContent = 'Garage ' + save.ownedCars.length + ' of ' + GARAGE_MAX + ' cars' + (garageFull() ? ' \u00b7 full: sell one to buy another' : ''); bx.appendChild(gc); });
   const beaten = Object.keys(save.wins).filter(k => save.wins[k]).length;
@@ -4784,6 +4788,7 @@ function renderCars() {
         if (!armed) { armed = 1; sb.textContent = 'Tap to confirm'; sb.style.background = '#5a1428'; sb.style.color = '#fff'; tm = setTimeout(() => { armed = 0; sb.textContent = 'Sell ' + money(val); sb.style.background = '#1a0b14'; sb.style.color = '#ff9aae'; }, 3000); return; }
         clearTimeout(tm); if (save.ownedCars.length < 2) return;
         save.ownedCars = save.ownedCars.filter(id => id !== c.id); save.cash += val;
+        forgetLooks(c.id);
         if (on) { const other = save.ownedCars[0], oc = CARS.find(x => x.id === other); delete save.cars[c.id]; Object.assign(save, save.cars[other] || freshBuild(oc)); save.car = other; if (!save.owned.includes(save.eng)) save.owned.push(save.eng); persist(); newRace(); }
         else { delete save.cars[c.id]; persist(); }
         renderGarage();
