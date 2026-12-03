@@ -351,8 +351,8 @@ body { background: var(--night); }
 .bhead .kv small { display: block; color: var(--muted); font: 600 11px var(--f-body); letter-spacing: .08em; text-transform: uppercase; }
 .bhead .kv b { font: 600 13px var(--f-mono); color: var(--paper); }
 .rel { font: 500 13px var(--f-body); color: var(--muted); } .rel b { font-weight: 700; } .rel.ok b { color: #5be08a; } .rel.warn b { color: #ffc24a; } .rel.bad b { color: #ff6b78; }
-.stress { display: grid; gap: 4px; } .sr { display: grid; grid-template-columns: 110px 1fr 40px; gap: 8px; align-items: center; font: 500 12px var(--f-body); color: var(--muted); }
-.sr .trk { height: 6px; background: #151c52; border-radius: 3px; overflow: hidden; } .sr .fil { height: 100%; background: #3fa66a; } .sr .fil.hot { background: #e0a82e; } .sr .fil.over { background: #e04a5a; } .sr em { font: 600 11px var(--f-mono); font-style: normal; text-align: right; }
+.stress { display: grid; gap: 4px; } .sr { display: grid; grid-template-columns: 150px 1fr 40px; gap: 8px; align-items: center; font: 500 12px var(--f-body); color: var(--muted); }
+.sr > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sr .trk { height: 6px; background: #151c52; border-radius: 3px; overflow: hidden; } .sr .fil { height: 100%; background: #3fa66a; } .sr .fil.hot { background: #e0a82e; } .sr .fil.over { background: #e04a5a; } .sr em { font: 600 11px var(--f-mono); font-style: normal; text-align: right; }
 .warnline { color: #ffc24a; font: 600 12px var(--f-body); }
 .dmg { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 8px; background: #3a0c12; color: #ff9aa4; font: 600 12px var(--f-body); }
 .bgrp { margin: 14px 0 6px; font: 700 12px var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: var(--sodium); }
@@ -5082,11 +5082,16 @@ function fitPart(o) {
 function pullPart(o) { const eb = ebState(); if (eb[o.slot] !== o.id) return; delete eb[o.slot]; save.inv[o.id] = (save.inv[o.id] || 0) + 1; persist(); newRace(); renderGarage(); }
 function buyPart(o, install) { if (save.cash < o.c) return; save.cash -= o.c; save.inv[o.id] = (save.inv[o.id] || 0) + 1; if (install) fitPart(o); else { persist(); renderGarage(); } }
 function sellPart(o) { if (!(save.inv[o.id] > 0)) return; save.inv[o.id]--; if (save.inv[o.id] <= 0) delete save.inv[o.id]; save.cash += Math.floor(o.c * 0.5); persist(); renderGarage(); }
-function riskWord(r) { return r < 0.02 ? ['Bulletproof', 'ok'] : r < 0.08 ? ['Reliable', 'ok'] : r < 0.2 ? ['Marginal', 'warn'] : r < 0.4 ? ['Risky', 'bad'] : ['Will likely fail', 'bad']; }
+/* the word follows the rounded % the player sees, and a part past its limit is never called safe */
+function riskWord(r, over) {
+  const p = Math.round(r * 100);
+  const w = p <= 1 ? ['Bulletproof', 'ok'] : p <= 4 ? ['Reliable', 'ok'] : p <= 19 ? ['Marginal', 'warn'] : p <= 39 ? ['Risky', 'bad'] : ['Will likely fail', 'bad'];
+  return over && w[1] === 'ok' ? ['Marginal', 'warn'] : w;
+}
 function mk(tag, cls, text) { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
 function renderBuilder(U) {
   const e = curEng(), eb = ebState();
-  const em = engineMod(e, eb, (0.8 + 0.1 * save.engine) * curCar().pwr * modK(), save.wg, coolK(), save.afr, save.tim), R = em.rep, rw = riskWord(em.risk);
+  const em = engineMod(e, eb, (0.8 + 0.1 * save.engine) * curCar().pwr * modK(), save.wg, coolK(), save.afr, save.tim), R = em.rep, rw = riskWord(em.risk, R.terms.some(t => t[1] > 1));
   const head = mk('div', 'bhead');
   head.appendChild(mk('div', 'un', 'Building: ' + e.name));
   head.appendChild(mk('div', 'us', e.cu + ' ' + e.lay + ' · ' + (R.ind === 'carb' ? 'carbureted' : 'fuel injected') + ' · stock ' + e.hp + ' hp / ' + e.lbft + ' lb-ft'));
