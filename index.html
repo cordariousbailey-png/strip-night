@@ -2235,13 +2235,13 @@ const RIVALS = [
   { name: 'Apex',       car: 'Top Fuel Boulevard',       power: 7.922, mu: 2.865, rt: 0.07, acc: 17, color: '#ffffff', roof: 0.80, prize: 26000, img: 'caprice', len: 5.4 },
   { name: 'Unknown Driver',      car: 'Funny Car Titan',      power: 9.847, mu: 3.14, rt: 0.07, acc: 15, color: '#8a8fa8', roof: 0.82, prize: 32000, img: 'supra', len: 4.51 },
   { name: 'Overlord',  car: 'Blue Streak Top Fuel', power: 12.574, mu: 3.478, rt: 0.07, acc: 14, color: '#ffd24a', roof: 0.80, prize: 45000, img: 'z28', len: 4.9 },
-  { name: 'Jace',     car: 'Dart T4 Turbo',       power: 13.4, mu: 3.574, rt: 0.07, acc: 13, color: '#3a8bff', roof: 0.86, prize: 38000, img: 'dart', len: 4.45 },
-  { name: 'Kenji',    car: 'Kairo S16 Revline',   power: 14.4, mu: 3.677, rt: 0.07, acc: 13, color: '#ff5a4a', roof: 0.84, prize: 46000, img: 'kairo', len: 4.4 },
-  { name: 'Marcus',   car: 'Ironfang SV8 Blown',  power: 15.6, mu: 3.785, rt: 0.07, acc: 12, color: '#b0b6c4', roof: 0.84, prize: 56000, img: 'ironfang', len: 4.6 },
-  { name: 'Nyx',      car: 'Spectra GX4 AWD',     power: 17.0, mu: 3.9, rt: 0.07, acc: 12, color: '#ff3b6e', roof: 0.84, prize: 70000, img: 'spectra', len: 4.35 },
-  { name: 'Midnight', car: 'Sable 13 Midnight',   power: 19.5, mu: 4.154, rt: 0.07, acc: 11, color: '#9b5cff', roof: 0.84, prize: 100000, img: 's15', len: 4.5 }
+  { name: 'Jace',     car: 'Vector R Boost',       power: 13.4, mu: 3.574, rt: 0.07, acc: 13, color: '#3a8bff', roof: 0.86, prize: 38000, img: 'fk8', len: 4.56 },
+  { name: 'Kenji',    car: 'Kaiser S8 Revline',   power: 14.4, mu: 3.677, rt: 0.07, acc: 13, color: '#ff5a4a', roof: 0.84, prize: 46000, img: 'e92', len: 4.62 },
+  { name: 'Marcus',   car: 'Colt Shadow Blown',  power: 15.6, mu: 3.785, rt: 0.07, acc: 12, color: '#b0b6c4', roof: 0.84, prize: 56000, img: 'dkh', len: 4.81 },
+  { name: 'Nyx',      car: 'Raijin GT Spec-N',     power: 17.0, mu: 3.9, rt: 0.07, acc: 12, color: '#ff3b6e', roof: 0.84, prize: 70000, img: 'r35', len: 4.67 },
+  { name: 'Midnight', car: 'Toro Uragano Midnight',   power: 19.5, mu: 4.154, rt: 0.07, acc: 11, color: '#9b5cff', roof: 0.84, prize: 100000, img: 'hur', len: 4.46 }
 ];
-const RIVAL_SND = [['v8', 0, 0, 0, 0], ['bb', 1, 1, 1, 0], ['v8', 2, 1, 2, 0], ['v8', 2, 2, 2, 1], ['b16', 3, 2, 2, 0], ['sc', 3, 2, 2, 0], ['sr', 5, 3, 3, 1], ['turbo', 4, 3, 3, 0], ['g63', 5, 3, 3, 0], ['bb', 5, 3, 3, 1], ['hemi', 5, 3, 3, 0], ['hemi', 5, 3, 3, 0], ['bb', 5, 3, 3, 1], ['hemi', 5, 3, 3, 1], ['bb', 5, 3, 3, 1], ['sc', 5, 3, 3, 1], ['ttv8', 5, 3, 3, 1], ['hemi', 5, 3, 3, 1], ['turbo', 5, 3, 3, 1], ['hemi', 5, 3, 3, 1], ['sr', 4, 3, 3, 0], ['b16', 3, 3, 3, 0], ['sc', 5, 3, 3, 0], ['g63', 5, 3, 3, 0], ['sr', 5, 3, 3, 1]];
+const RIVAL_SND = [['v8', 0, 0, 0, 0], ['bb', 1, 1, 1, 0], ['v8', 2, 1, 2, 0], ['v8', 2, 2, 2, 1], ['b16', 3, 2, 2, 0], ['sc', 3, 2, 2, 0], ['sr', 5, 3, 3, 1], ['turbo', 4, 3, 3, 0], ['g63', 5, 3, 3, 0], ['bb', 5, 3, 3, 1], ['hemi', 5, 3, 3, 0], ['hemi', 5, 3, 3, 0], ['bb', 5, 3, 3, 1], ['hemi', 5, 3, 3, 1], ['bb', 5, 3, 3, 1], ['sc', 5, 3, 3, 1], ['ttv8', 5, 3, 3, 1], ['hemi', 5, 3, 3, 1], ['turbo', 5, 3, 3, 1], ['hemi', 5, 3, 3, 1], ['k20', 4, 3, 3, 0], ['coy', 5, 3, 3, 0], ['sc', 5, 3, 3, 0], ['vr', 5, 3, 3, 0], ['v10', 5, 3, 3, 1]];
 RIVALS.forEach((r, i) => { const q = RIVAL_SND[i]; r.voice = q[0]; r.snd = { cam: q[1], hdr: q[2], exh: q[3] }; r.nosAud = !!q[4]; });
 const ENG_COST = [300, 500, 900, 2200, 6000, 18000, 50000];
 const TIRE_COST = [200, 350, 600, 3000, 10000, 40000, 110000];
@@ -8010,7 +8010,7 @@ STORY.pre[23] = SC(`
 Nyx: You made it past the boys. Brave. The final is behind me, and so is someone who wants to meet you.`);
 STORY.pre[24] = SC(`
 @roof
-Midnight: Purple Silvia, black hood. Call me Midnight.
+Midnight: Purple Toro, black hood. Call me Midnight.
 Midnight: I don't need a face. The strip knows my engine.`);
 STORY.win[20] = SC(`Jace: That was a good one. Don't tell Kenji I said that.`);
 STORY.win[21] = SC(`Kenji: Four hundredths faster. Good. You listen. Marcus is next.`);
@@ -8020,7 +8020,7 @@ STORY.win[24] = SC(`Midnight: Fast. Faster than I thought you would be. The Nati
 STORY.loss[20] = SC(`Jace: Boost! That's why they call me that.`);
 STORY.loss[21] = SC(`Kenji: Shift earlier. Then try again.`);
 STORY.loss[22] = SC(`Marcus: The first second decides everything.`);
-STORY.loss[23] = SC(`Nyx: Spectra does not slow down for anybody.`);
+STORY.loss[23] = SC(`Nyx: The Raijin does not slow down for anybody.`);
 STORY.loss[24] = SC(`Midnight: Not yet. Come back when you are ready.`);
 STORY.s2end = SC(`
 # END OF THE QUALIFIERS | The Midnight seat is empty.
