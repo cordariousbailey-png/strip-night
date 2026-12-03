@@ -1946,7 +1946,7 @@ function engineMod(base, eb, pw, wg, cx, afr, tim) {
   let capMin = Infinity, capName = '';
   for (const k in caps) if (caps[k] < capMin) { capMin = caps[k]; capName = k; }
   const pkv = (o, k) => o ? o[k] : 0;
-  const vt = ROTY ? 1e9 : base.red + Math.min(...['lifters', 'springs', 'rockers'].map(k => sk[k] ? sk[k].vt : stk.vt));
+  const vt = ROTY ? 1e9 : base.red + (A === 'imp' ? (sk.ivalve ? sk.ivalve.vt : stk.vt) : Math.min(...['lifters', 'springs', 'rockers'].map(k => sk[k] ? sk[k].vt : stk.vt))); /* DOHC engines float on the one ivalve slot */
   /* rotaries have no heads: the ports set how much air the engine can swallow. A bigger turbo lifts the ceiling on factory-turbo engines. */
   const inAir = Math.min(Math.max(stk.air, pkv(sk.intake, 'air')), Math.max(stk.air, pkv(sk.induct, 'air')));
   let air = Math.min(Math.max(stk.air, pkv(ROTY ? sk.port : sk.heads, 'air')), inAir);
@@ -2395,6 +2395,11 @@ function makeStreet(tWant) {
   const key = 'Street' + (1 + Math.floor(Math.random() * 4)), nm = STREET_NAMES[key], R = RIVALS[NREAL];
   Object.assign(R, { name: nm[Math.floor(Math.random() * nm.length)], car: b.car, power: hi, mu: b.mu, rt: b.rt, acc: b.acc, color: b.color, roof: b.roof, img: b.img, len: b.len, voice: b.voice, snd: b.snd, nosAud: b.nosAud, portrait: key, fd: b.fd, prize: Math.max(600, Math.round(b.prize * 0.45 / 5) * 5) });
   delete R._tr; delete R._base; /* the street slot is reused for a different car every race, so forget the last car's sprite trim */
+  /* street racers can show up in any car from the dealer, not only the ladder rivals' cars; the speed was already tuned above, this only changes the car */
+  { const cl = CARS.filter(c => c.trim && c.trim.img && PHOTOS[c.trim.img] && c.id !== makeStreet.lastCar);
+    const c = cl.length ? cl[Math.floor(Math.random() * cl.length)] : null;
+    if (c) { const ce = ENGINES.find(e => e.id === c.eng); makeStreet.lastCar = c.id;
+      Object.assign(R, { car: c.name, img: c.trim.img, len: c.trim.len || 4.6, color: c.paint || R.color, roof: 1 }); if (ce && ce.voice) R.voice = ce.voice; } }
   R.est = estimateFull(R.power, R.mu, R.fd || CAR.final).et; R.pr = prOf(R.est);
   RIVAL_CLS[NREAL] = PD.cls.id; RIVAL_EDGE[NREAL] = 1;
   R.pers = Object.keys(PERS)[Math.floor(Math.random() * 4)]; R.bk = null; R.side = null; if (save.bk) save.bk.on = false;
@@ -5130,7 +5135,7 @@ function renderBuilder(U) {
     head.appendChild(ra); } }
   U.appendChild(head);
   if (archOf(e) !== 'x') {
-    const KIT_SLOTS = ['pistons', 'rods', 'crank', 'bearings', 'heads', 'cam', 'lifters', 'springs', 'rockers', 'headers', 'exhaust', 'dpipe', 'radiator', 'oil', 'intercooler', 'fuelpump', 'injectors'];
+    const KIT_SLOTS = ['pistons', 'rods', 'crank', 'bearings', 'heads', 'cam', 'lifters', 'springs', 'rockers', 'ivalve', 'headers', 'exhaust', 'dpipe', 'radiator', 'oil', 'intercooler', 'fuelpump', 'injectors'];
     const kitPlan = lv => { const ebc = Object.assign({}, eb), inv = Object.assign({}, save.inv), steps = []; let cost = 0;
       for (let pass = 0; pass < 6; pass++) { let ch = 0;
         SLOTS.forEach(sl => { if (!KIT_SLOTS.includes(sl.key) || slotHidden(e, ebc, sl)) return; const cur = instOf(ebc, sl.key), ci = cur ? sl.opts.indexOf(cur) : 0; let ti = Math.min(lv, sl.opts.length - 1); while (ti > ci && sl.opts[ti] && sl.opts[ti].pro && !PRO_ENG.has(e.id)) ti--; if (ti <= ci) return; const o = sl.opts[ti]; if (!o || compat(e, ebc, o)) return;
