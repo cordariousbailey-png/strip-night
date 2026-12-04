@@ -3704,8 +3704,8 @@ $('coachX').onclick = () => { save.seen.tut = 1; if (bn.P) save.seen['b' + bn.P.
    In a browser, and anywhere the native plugins are missing, MONET runs in demo mode: ads play as a short placeholder and purchases are granted
    free of charge, so nothing is ever billed outside a real store build. In the native app it uses AdMob and the store through Capacitor plugins. */
 const MCFG = {
-  testAds: true,
-  ads: { android: { rewarded: 'ca-app-pub-3940256099942544/5224354917', inter: 'ca-app-pub-3940256099942544/1033173712' }, ios: { rewarded: 'ca-app-pub-3940256099942544/1712485313', inter: 'ca-app-pub-3940256099942544/4411468910' } },
+  testAds: false, /* real ads: register your own phone under AdMob > Settings > Test devices so you never tap a live ad */
+  ads: { android: { rewarded: 'ca-app-pub-6674893678574280/5783658063', inter: 'ca-app-pub-6674893678574280/1202249374' }, ios: { rewarded: 'ca-app-pub-3940256099942544/1712485313', inter: 'ca-app-pub-3940256099942544/4411468910' } },
   products: {
     noads: { id: 'stripnight.noads', price: '$2.99', name: 'Remove ads', note: 'No more pop-up ads between races. Optional bonus-cash ads stay available.' },
     full: { id: 'stripnight.full', price: '$4.99', name: 'Full game', note: 'Unlocks chapters two to four: The Builders, The Council, The Enforcers and Overlord.' },
