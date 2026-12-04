@@ -4748,13 +4748,13 @@ function stockSwatches(c, build, cvs) {
 const LOOK_KEYS = ['tints', 'gloss', 'brush', 'kit', 'rh', 'rimSz', 'wheelsP', 'calColor', 'gt'];
 function forgetLooks(id) { LOOK_KEYS.forEach(k => { if (save[k] && typeof save[k] === 'object') delete save[k][id]; }); }
 function renderCars() {
-  CARS.forEach(c => { if (!save.ownedCars.includes(c.id) && c.id !== save.car) forgetLooks(c.id); });
+  CARS.forEach(c => { if (!save.ownedCars.includes(c.id) && c.id !== save.car) { forgetLooks(c.id); if (save.cars) delete save.cars[c.id]; } });
   const box = $('carList'), own = $('ownList'); box.textContent = ''; own.textContent = '';
   [box, own].forEach(bx => { const gc = document.createElement('div'); gc.className = 'us'; gc.style.cssText = 'margin:0 0 8px;font-weight:700'; gc.textContent = 'Garage ' + save.ownedCars.length + ' of ' + GARAGE_MAX + ' cars' + (garageFull() ? ' \u00b7 full: sell one to buy another' : ''); bx.appendChild(gc); });
   const beaten = Object.keys(save.wins).filter(k => save.wins[k]).length;
   CARS.forEach(c => {
     const owned = save.ownedCars.includes(c.id), on = save.car === c.id, open = beaten >= c.req || iapOn('dealer');
-    const build = on ? pickBuild() : owned ? (save.cars[c.id] || freshBuild(c)) : Object.assign({}, save.cars[c.id] || freshBuild(c), { paint: stockPick(c), _tint: stockTintOf(c, stockPick(c)) });
+    const build = on ? pickBuild() : owned ? (save.cars[c.id] || freshBuild(c)) : Object.assign(freshBuild(c), { paint: stockPick(c), _tint: stockTintOf(c, stockPick(c)) });
     const row = document.createElement('div'); row.className = 'up' + (on ? ' sel' : '') + (!owned && !open ? ' locked' : '');
     const left = document.createElement('div');
     const n = document.createElement('div'); n.className = 'un'; n.textContent = c.name;
