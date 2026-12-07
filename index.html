@@ -2120,13 +2120,13 @@ class Racer {
     this.launchGrip = d > 250 ? Math.max(0.5, 1 - (d - 250) / 3000) : (ad <= 250 ? 1.03 : 1);
     this.launchQ = ad <= 250 ? 'perfect' : ad <= 700 ? 'good' : d < 0 ? 'bog' : 'spin';
   }
-  shift() {
+  shift(manual) {
     if (this.mode !== 'run' || this.gear >= 5 || this.shiftT > 0 || this.finished) return null;
     const r = this.rpm; let q, gap;
     if (r >= this.eng.shift[1]) { q = 'perfect'; gap = 0.08; }
     else if (r >= this.eng.shift[0]) { q = 'good'; gap = 0.15; }
     else { q = 'early'; gap = 0.26; }
-    if (this.auto) gap = this.gap;
+    if (this.auto && !manual) gap = this.gap;
     gap *= this.gapMult;
     this.gear++; this.shiftT = gap; this.flame = 0.25;
     return q;
@@ -4246,9 +4246,9 @@ function launchPlayer(rt) {
   const q = player.launchQ; sfxLaunch(q);
   const label = q === 'perfect' ? ['Perfect launch', 'ok'] : q === 'good' ? ['Good launch', 'ok'] : q === 'spin' ? ['Wheelspin', 'warn'] : ['Bogged down', 'warn'];
   callout(label[0], label[1], 'R/T ' + rt.toFixed(3) + ' · ' + (player.launchDelta >= 0 ? '+' : '') + Math.round(player.launchDelta) + ' rpm');
-  setGo(player.auto ? 'Auto' : 'Shift', 'tap');
+  setGo('Shift', 'tap');
   coach('Tutorial 4 of 5', 'Keep GAS down', player.auto ? 'If the grip bar goes red, ease off the gas for a moment. Gears shift for you.' : 'If the grip bar goes red, ease off for a moment. Then tap SHIFT when the rpm reaches the red.', ['btnGas']);
-  setHint(player.auto ? 'Keep GAS down. If the grip bar goes red, ease off.' : 'Keep GAS down, ease off if the grip bar goes red. Tap SHIFT in the red.');
+  setHint(player.auto ? 'Keep GAS down. Gears shift for you, or tap SHIFT to shift yourself.' : 'Keep GAS down, ease off if the grip bar goes red. Tap SHIFT in the red.');
 }
 
 function onGoUp() {
@@ -4263,8 +4263,8 @@ function onGoDown() {
   if (phase === 'stage' || phase === 'tree') { goArmed = true; $('btnGo').classList.add('on'); return; }
   if (phase !== 'run') return;
   if (player.mode === 'stage') { launchPlayer(raceT); return; }
-  if (player.auto || player.finished) return;
-  const q = player.shift();
+  if (player.finished) return;
+  const q = player.shift(true);
   if (!q) return;
   if (q === 'perfect') callout('Perfect shift', 'ok');
   else if (q === 'good') callout('Good shift', 'warn');
@@ -7324,6 +7324,7 @@ function drawHud(p, o) {
     for (const kk of key) { ctx.fillStyle = kk[1]; ctx.beginPath(); ctx.arc(lx + 4, py + 7, 4, 0, 7); ctx.fill(); lx += 12 + txt(kk[0], lx + 12, py + 11, '700 10px ' + F_MONO, '#e6dcff', 'left') + 8; }
   } else if (phase !== 'garage') {
     if (p.mode === 'stage') { hudPill(px, py, 'IDEAL', String(Math.round(p.idealRpm() / 10) * 10) + ' RPM', '#38ff82'); py += step; }
+    else if (p.mode === 'run' && p.auto && !p.finished) { hudPill(px, py, 'AUTO', 'SHIFT', '#c9b8ff'); py += step; }
     else if (p.mode === 'run' && !p.auto && !p.finished) { const RS = p.eng.shift[1], hot = p.rpm >= RS && p.gear < 5; hudPill(px, py, hot ? 'SHIFT!' : 'SHIFT', hot ? '' : String(Math.round(RS / 10) * 10), hot ? '#ff5a8a' : '#c9b8ff'); py += step; }
     if (p.mode === 'run' && p.tl < 2.6 && !p.finished) { hudBarPill(px, py, 'GRIP', Math.min(p.gripUse, 1.5) / 1.5, p.gripUse > 1.02 ? '#ff4b4b' : '#38e07b', 1 / 1.5, ''); py += step; }
   }
