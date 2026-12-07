@@ -1,6 +1,6 @@
 <title>Strip Night</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@500;600&display=swap" media="print" onload="this.media='all'">
@@ -1112,6 +1112,123 @@ body.burning .dock .inner { grid-template-columns: 1.15fr .85fr 1.15fr; }
 .amrow .cta { width: 100%; min-height: 40px; }
 .nablock { margin-top: 12px; padding-top: 10px; border-top: 1px solid #3a4aa0; }
 .natier { font: 900 18px/1 var(--f-display); font-style: italic; text-transform: uppercase; letter-spacing: .04em; }
+
+/* v263 floating neon HUD: the track fills the screen and the controls float over it as round neon buttons */
+#condChip { top: 62px; }
+#stage, #app .pad { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#burnPanel .bgr { display: none !important; }
+@media (orientation: landscape) and (max-height: 560px) {
+  #app { position: relative; grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) !important; }
+  #stage { grid-column: 1 !important; grid-row: 1 !important; }
+  #app > .top { position: absolute; top: 8px; right: max(10px, env(safe-area-inset-right, 0px)); left: auto; z-index: 30; grid-column: auto; grid-row: auto; background: none !important; border: 0 !important; box-shadow: none !important; }
+  #app > .top .inner { min-height: 0 !important; padding: 0 !important; gap: 6px; width: auto; max-width: none; }
+  #app > .top h1 { display: none; }
+  #app > .top .chip, #app > .top .cash { height: 32px; min-height: 32px; padding: 0 10px; font-size: 12px; border-radius: 999px; background: rgba(10,7,26,.78); border: 1.5px solid rgba(53,214,255,.6); box-shadow: 0 0 12px rgba(53,214,255,.35); color: #f4ecff; display: inline-flex; align-items: center; }
+  #app > .top .gearbtn { width: 32px; padding: 0; justify-content: center; }
+  #app > .top .cash { border-color: rgba(56,224,123,.7); box-shadow: 0 0 12px rgba(56,224,123,.3); color: #7dffb0; font-weight: 800; }
+  #app #hint, #app .pad, #app .nosCol { grid-column: 1 / -1 !important; grid-row: 1 / -1 !important; }
+  #app .pad { position: absolute; z-index: 20; margin: 0 !important; padding: 0 4px; gap: 2px; overflow: hidden; border: 3px solid rgba(255,255,255,.78) !important; font-style: italic; }
+  #app .pad::after { display: none; }
+  #app .pad small { font-size: 10px; line-height: 1.1; opacity: .85; white-space: normal; }
+  #app .pad:active, #app .pad.on { transform: scale(.95); }
+  #app #btnGas { left: max(12px, env(safe-area-inset-left, 0px)); right: auto; bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: clamp(72px, 21vh, 100px); height: clamp(130px, 48vh, 230px); border-radius: 999px !important; justify-content: flex-end; padding-bottom: 18px; font-size: clamp(24px, 7.5vh, 32px); background: linear-gradient(180deg, #ffe7a3, #ff9a3c) !important; color: #3a1a00 !important; box-shadow: 0 0 28px rgba(255,168,61,.75) !important; }
+  #app #btnGas.on { box-shadow: 0 0 40px rgba(255,190,90,1) !important; filter: brightness(1.1); }
+  #app #btnGo { right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: clamp(100px, 34vh, 150px); height: clamp(100px, 34vh, 150px); border-radius: 50% !important; font-size: clamp(22px, 7vh, 34px); line-height: .95; background: radial-gradient(circle at 50% 32%, #ff8cc4, #e0346f 70%) !important; color: #fff !important; box-shadow: 0 0 30px rgba(255,79,163,.85) !important; }
+  #app #btnGo.on { box-shadow: 0 0 44px rgba(255,120,190,1) !important; }
+  #app #btnGo small { display: block; max-width: 80%; color: #2a0716; opacity: 1; font-weight: 700; }
+  #app .nosCol { position: absolute; left: auto; right: calc(max(12px, env(safe-area-inset-right, 0px)) + clamp(100px, 34vh, 150px) + 12px); flex-direction: row-reverse !important; bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 20; margin: 0 !important; display: flex; flex-direction: row; align-items: flex-end; gap: 12px; }
+  #app .nosCol .pad { position: relative; flex: none; border-radius: 50% !important; background: rgba(10,7,26,.8) !important; color: #f4ecff !important; }
+  #app #btnNos { width: clamp(72px, 25vh, 96px); height: clamp(72px, 25vh, 96px); font-size: clamp(18px, 6vh, 26px); border-color: #35d6ff !important; box-shadow: 0 0 20px rgba(53,214,255,.6), inset 0 0 12px rgba(53,214,255,.25) !important; }
+  #app #btnScr { width: clamp(62px, 21vh, 80px); height: clamp(62px, 21vh, 80px); font-size: clamp(11px, 3.6vh, 15px); border-color: #8b5cf6 !important; box-shadow: 0 0 18px rgba(139,92,246,.6) !important; }
+  #app #btnBurn { width: clamp(80px, 27vh, 108px); height: clamp(80px, 27vh, 108px); font-size: clamp(14px, 4.6vh, 20px) !important; background: radial-gradient(circle at 50% 32%, #ff7a5c, #d9361f 70%) !important; color: #fff !important; box-shadow: 0 0 24px rgba(255,90,60,.8) !important; }
+  #app #btnLL { width: clamp(66px, 22vh, 86px); height: clamp(66px, 22vh, 86px); font-size: clamp(11px, 3.6vh, 14px) !important; border-color: #35d6ff !important; }
+  #app #btnNos small, #app #btnScr small, #app #btnBurn small, #app #btnLL small { font-size: 9px; color: inherit; }
+  #app #btnNos:disabled, #app #btnScr:disabled { opacity: .45; }
+  #app #hint { position: absolute; z-index: 19; left: calc(max(12px, env(safe-area-inset-left, 0px)) + clamp(72px, 21vh, 100px) + 14px); bottom: max(10px, env(safe-area-inset-bottom, 0px)); transform: none; width: max-content; max-width: 30%; margin: 0; padding: 4px 12px; border-radius: 999px; background: rgba(10,7,26,.76); color: #e6dcff; font-size: 11px; line-height: 1.25; text-align: center; pointer-events: none; }
+  #app #hint:empty { display: none; }
+  #burnPanel { left: calc(max(12px, env(safe-area-inset-left, 0px)) + clamp(72px, 21vh, 100px) + 14px) !important; right: auto !important; bottom: calc(max(10px, env(safe-area-inset-bottom, 0px)) + 44px) !important; transform: none; width: max-content; max-width: 36%; padding: 5px 10px !important; border-radius: 999px !important; background: rgba(10,7,26,.8) !important; border: 1.5px solid rgba(56,224,123,.55) !important; }
+  #burnPanel .bctl { flex: none !important; gap: 8px; }
+  #burnPanel .bthr { min-width: 120px; }
+  #burnPanel button { border-radius: 999px !important; }
+  #condChip { top: 62px; left: auto; right: 76px; transform: none; font-size: 10px; padding: 2px 9px; }
+  #coach { top: 70px; left: 50%; right: auto; transform: translateX(-50%); width: min(440px, 46%); }
+}
+/* v263 compact results for landscape phones: time slip on the left, result, payout and buttons on the right, all on one screen */
+@media (orientation: landscape) and (max-height: 560px) {
+  #slipSheet .sheet { display: grid !important; grid-template-columns: minmax(0, 1.3fr) minmax(0, .5fr) minmax(0, .5fr); grid-template-areas: "slip rb rb" "slip pay pay" "slip ad ad" "slip again again" "slip rep gar"; column-gap: 16px; row-gap: 6px; align-content: center; align-items: start; width: 100%; max-width: 1000px; min-height: 100%; box-sizing: border-box; padding: 6px max(14px, env(safe-area-inset-right, 0px)) 6px max(14px, env(safe-area-inset-left, 0px)) !important; }
+  #slipSheet:has(#btnReplay[hidden]) .sheet { grid-template-areas: "slip rb rb" "slip pay pay" "slip ad ad" "slip again again" "slip gar gar"; }
+  #resBanner { grid-area: rb; margin: 0 !important; }
+  #resBanner .stamp { font-size: clamp(26px, 9vh, 42px); padding: 3px 14px 2px; border-width: 3px; }
+  #resBanner small { margin-top: 4px; font-size: 11px; }
+  #slip { grid-area: slip; margin: 0 !important; max-height: calc(100vh - 12px); overflow-y: auto; padding: 8px 12px 8px !important; align-self: center; }
+  #slip .slip-h { padding-bottom: 5px; margin-bottom: 4px; }
+  #slip .slip-h b { font-size: 16px; }
+  #slip .slip-h span { font-size: 10px; margin-top: 2px; }
+  #slip .slip-cls { margin: 0 0 2px; gap: 0; font-size: 9.5px; line-height: 1.3; }
+  #slip .sg { padding: 2px 0; font-size: 12px; gap: 4px; line-height: 1.25; }
+  #slip .sg.head { font-size: 9px; padding-top: 0; line-height: 1.1; }
+  #slip .sg small { display: inline; margin-left: 5px; font-size: 9.5px; }
+  #slip .sg.big { font-size: 13.5px; }
+  #slip .slip-win { margin-top: 4px; padding-top: 4px; font-size: 15px; }
+  #slip .slip-win small { display: inline; margin-left: 6px; font-size: 11px; }
+  #pay { grid-area: pay; margin: 0 !important; gap: 4px; font-size: 10px; }
+  #pay span { padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.13); line-height: 1.3; }
+  #adRow { grid-area: ad; margin: 0 !important; padding: 0 !important; }
+  #adRow:empty { display: none; }
+  #adRow button { height: auto !important; min-height: 32px; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+  #btnAgain { grid-area: again; margin: 0 !important; min-height: 44px; height: 44px; font-size: 22px; }
+  #btnReplay { grid-area: rep; }
+  #btnToGarage { grid-area: gar; }
+  #btnReplay, #btnToGarage { margin: 0 !important; min-height: 38px; height: 38px; font-size: 15px; letter-spacing: .04em; }
+  #slip .sg > span, #slip .slip-h span { white-space: nowrap; }
+  #slip .slip-h span { overflow: hidden; text-overflow: ellipsis; }
+  #pay span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; box-sizing: border-box; }
+}
+/* very short screens (in-app viewers, small phones): drop the class lines and tighten further */
+@media (orientation: landscape) and (max-height: 330px) {
+  #slip .slip-cls, #slip .slip-h span { display: none; }
+  #slip .sg { font-size: 11px; padding: 1px 0; }
+  #slip .sg small { font-size: 8.5px; margin-left: 3px; }
+  #slip .sg.big { font-size: 12.5px; }
+  #slip .slip-h b { font-size: 14px; }
+  #slip .slip-win { font-size: 13px; }
+  #resBanner .stamp { font-size: 24px; border-width: 3px; }
+  #resBanner small { font-size: 10px; margin-top: 2px; }
+  #pay { gap: 3px; font-size: 9px; }
+  #pay span { padding: 1px 7px; }
+  #adRow button { min-height: 28px; font-size: 11px; }
+  #btnAgain { min-height: 38px; height: 38px; font-size: 19px; }
+  #btnReplay, #btnToGarage { min-height: 32px; height: 32px; font-size: 13px; }
+}
+/* v263 tighter garage on landscape phones: slimmer tabs, the two info folds side by side, so rivals and messages show sooner */
+@media (orientation: landscape) and (max-height: 600px) {
+  #garage .sheet { grid-template-columns: minmax(0, 1.12fr) minmax(0, .5fr) minmax(0, .5fr) !important; }
+  #garage .sheet > .gbar { grid-column: 2 / 4 !important; padding: 2px 0 4px !important; height: auto !important; min-height: 0 !important; }
+  #garage .sheet > .sec { margin-top: 6px !important; }
+  #garage .sheet > :not(.gnav):not(.gbar):not(.gstage) { grid-column: 2 / 4; }
+  #garage .sheet > #hubFold:not([open]) { grid-column: 2 !important; margin-right: 4px; }
+  #garage .sheet > #clsSec:not([open]) { grid-column: 3 !important; margin-left: 4px; }
+  #garage .gbar .gtabs button { min-height: 36px !important; }
+  #garage .gsub { padding: 2px 0 !important; margin-bottom: 4px !important; }
+  #garage .gsub button { min-height: 30px !important; font-size: 11px; padding: 0 11px; }
+  #garage .sheet > .fold { margin-bottom: 6px; }
+  #garage .sheet > .fold > summary { min-height: 36px; padding: 2px 10px; font-size: 9.5px; letter-spacing: .03em; line-height: 1.15; gap: 6px; }
+}
+/* v263 rivals list: beaten and far-off locked rivals fold away; compact cards on landscape phones */
+#rivalList .rival.rvhide { display: none !important; }
+.rvmore { grid-column: 1 / -1; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px dashed #61445b; background: transparent; color: #cdbfd8; font: 800 11px var(--f-body); letter-spacing: .08em; text-transform: uppercase; }
+.rvmore[aria-expanded="true"] { border-style: solid; color: #ff9ab4; }
+@media (orientation: landscape) and (max-height: 600px) {
+  #rivalList { gap: 6px !important; }
+  #rivalList .rival { padding: 6px 10px; gap: 0 10px; border-radius: 10px; }
+  #rivalList .rival .rn { font-size: 17px; }
+  #rivalList .rival .rp { font-size: 12px; }
+  #rivalList .rival .rc { font-size: 11px; }
+  #rivalList .rival .re { font-size: 10.5px; }
+  #rivalList .rival .rk { margin-top: 3px; gap: 3px 6px; font-size: 9.5px; }
+  #rivalList .rival .rk .mk { font-size: 8.5px; padding: 0 5px; }
+  #rivalList .rival .sp { height: 46px; bottom: 4px; }
+}
 </style>
 
 <div id="app">
@@ -1191,7 +1308,7 @@ body.burning .dock .inner { grid-template-columns: 1.15fr .85fr 1.15fr; }
     <details class="how" id="howSec" data-gt="career"><summary>How to play</summary>
 <p class="lede">Quarter-mile drag racing. 1,320 feet, two lanes, one green light. Beat each rival, spend the prize money in the garage, and chase a faster time slip.</p>
     <ol class="steps">
-      <li><span><b>Hold Go and Gas.</b> Go holds the car on the line. Rev to the ideal marker, then tap Gas to keep the needle on it.</span></li>
+      <li><span><b>Hold Go and Gas.</b> Go holds the car on the line. Rev to the ideal marker, then tap Gas to keep the rev ring on it.</span></li>
       <li><span><b>Release Go</b> the instant the green light comes on. Let go early and it is a red light. Keep Gas down off the line and ease off if the grip bar goes red.</span></li>
       <li><span><b>Tap Shift</b> (same button) when the lights hit red. N2O gives one two-second push. SCRAMBLE skips the nitrous ramp and hits the full shot at once. It is a short, hard hit: about 80% of the shot for 1.3 seconds, with an 8% risk of a blown piston, and it breaks the tires loose for a moment.</span></li>
     </ol>
@@ -1301,7 +1418,7 @@ body.burning .dock .inner { grid-template-columns: 1.15fr .85fr 1.15fr; }
         </div></div>
       <div class="setrow"><span>Graphics</span>
         <div class="seg" role="group" aria-label="Graphics">
-          <button type="button" id="gfxAuto" aria-pressed="true">Auto</button>
+          <button type="button" id="gfxAuto" aria-pressed="false">Auto</button>
           <button type="button" id="gfxHigh" aria-pressed="false">High</button>
           <button type="button" id="gfxLow" aria-pressed="false">Low</button>
         </div></div>
@@ -2080,13 +2197,13 @@ class Racer {
     this.launchGrip = d > 250 ? Math.max(0.5, 1 - (d - 250) / 3000) : (ad <= 250 ? 1.03 : 1);
     this.launchQ = ad <= 250 ? 'perfect' : ad <= 700 ? 'good' : d < 0 ? 'bog' : 'spin';
   }
-  shift() {
+  shift(manual) {
     if (this.mode !== 'run' || this.gear >= 5 || this.shiftT > 0 || this.finished) return null;
     const r = this.rpm; let q, gap;
     if (r >= this.eng.shift[1]) { q = 'perfect'; gap = 0.08; }
     else if (r >= this.eng.shift[0]) { q = 'good'; gap = 0.15; }
     else { q = 'early'; gap = 0.26; }
-    if (this.auto) gap = this.gap;
+    if (this.auto && !manual) gap = this.gap;
     gap *= this.gapMult;
     this.gear++; this.shiftT = gap; this.flame = 0.25;
     return q;
@@ -2144,7 +2261,7 @@ class Racer {
     const va = this.v - this.cond.wind, res = 0.5 * 1.2 * this.cond.rho * this.cdA * va * Math.abs(va) + (this.v > 0.05 ? this.rr * mass * 9.81 : 0);
     let a = (F - res) / mass;
     if (this.finished) { a = -(this.v > 0.3 ? 7.5 : 0); this.spin = false; }
-    if (this.auto && !this.finished && this.gear < 5 && this.rpm >= this.shiftRpm) {
+    if (this.auto && !this.finished && this.gear < 5 && this.rpm >= this.shiftRpm && !(this.gear === 1 && this.v < 9)) { /* v263: no auto upshift out of 1st while the car is barely rolling (tires spinning off the line) */
       if (this.missP && this.hold == null) { this.hold = Math.random() < this.missP ? 0.25 : 0; if (this.hold) this.mistake = this.mistake || 'Missed a shift'; }
       if (this.hold > 0) this.hold -= dt; else { this.shift(); this.hold = null; }
     }
@@ -3589,7 +3706,7 @@ function audioTick() {
   }
   const t = AC.currentTime, live = phase !== 'garage' && phase !== 'done' && !document.hidden;
   const dt = Math.min(0.1, (performance.now() - (AU.last || performance.now())) / 1000); AU.last = performance.now();
-  const load = player.mode === 'stage' ? (phase === 'burnout' && bn.P ? Math.max(0.1, bn.thr) : gasHeld || tbHold() ? 1 : 0.1) : (player.finished ? 0.02 : player.shiftT > 0 ? 0.06 : 1);
+  const load = player.mode === 'stage' ? (phase === 'burnout' && bn.P ? Math.max(0.1, bn.thr) : gasHeld || tbHold() ? 1 : 0.1) : (player.finished ? 0.02 : player.shiftT > 0 ? 0.06 : Math.max(0.06, player.throttle));
   const red = player.eng.red || 7500;
   const lim = live && load > 0.5 && player.rpm > red * 0.975 && !player.finished && player.mode === 'stage';
   const cut = lim && Math.floor(performance.now() / 65) % 2 ? 0.25 : 1;
@@ -3683,13 +3800,13 @@ function coachTick() {
     const green = phase === 'run';
     if (green) { t = goArmed ? 'GREEN! Release GO now' : 'Too slow: hold GAS and go'; sub = 'Let go of the GO button right now.'; hl = ['btnGo']; }
     else if (!goArmed) { t = 'Press and hold GO'; sub = phase === 'tree' ? 'You must keep GO held until the green light.' : 'This stages the car at the line.'; hl = ['btnGo']; }
-    else if (!gasHeld && !ok && d < 0) { t = 'Now hold GAS to rev'; sub = 'Bring the needle up to the IDEAL marker (' + Math.round(player.idealRpm()) + ' rpm).'; hl = ['btnGas']; }
+    else if (!gasHeld && !ok && d < 0) { t = 'Now hold GAS to rev'; sub = 'Fill the rev ring up to the green IDEAL marker (' + Math.round(player.idealRpm()) + ' rpm).'; hl = ['btnGas']; }
     else if (!ok) { t = d < 0 ? 'Keep revving' : 'Too high: let off GAS'; sub = 'Needle ' + Math.abs(Math.round(d)) + ' rpm ' + (d < 0 ? 'below' : 'above') + ' the IDEAL marker.'; hl = ['btnGas']; }
-    else if (phase === 'stage') { t = 'Perfect rpm. Hold GO and GAS'; sub = 'Keep the needle on the marker. The lights start soon.'; }
+    else if (phase === 'stage') { t = 'Perfect rpm. Hold GO and GAS'; sub = 'Keep the revs on the green marker. The lights start soon.'; }
     else { t = 'Watch the lights'; sub = 'Release GO the instant the green comes on. Early is a red light.'; hl = ['btnGo']; }
   } else if (phase === 'run' && player.mode === 'run' && !player.finished) {
     n = 'Tutorial 4 of 5';
-    if (!player.auto && player.gear < 5 && player.rpm >= player.eng.shift[0] - 200) { t = 'SHIFT now'; sub = 'Tap the big button as the needle reaches the red.'; hl = ['btnGo']; }
+    if (!player.auto && player.gear < 5 && player.rpm >= player.eng.shift[0] - 200) { t = 'SHIFT now'; sub = 'Tap the big button as the rev ring reaches the red.'; hl = ['btnGo']; }
     else if (!gasHeld && player.tl < 3) { t = 'Hold GAS'; sub = 'Keep the pedal down to accelerate.'; hl = ['btnGas']; }
     else if (player.gripUse > 1.0 && player.tl < 3) { t = 'Wheelspin: ease off GAS'; sub = 'Lift briefly until the grip bar turns green again.'; hl = ['btnGas']; }
     else { t = 'Keep GAS down'; sub = player.auto ? 'Gears shift for you. Watch the grip bar.' : 'Next: tap SHIFT when the rpm reaches the red.'; hl = ['btnGas']; }
@@ -4180,7 +4297,7 @@ function enterStage() {
   if (!AU.purged && save.nos > 0 && !AMS()) { AU.purged = true; setTimeout(sfxPurge, 350); }
   if (bn.P) { const g = (player.tg - 1) * 100; if (g >= 0.8) callout('Tires hot', 'ok', 'grip +' + g.toFixed(1) + '%'); else if (g <= -1.5) callout('Tires overheated', 'warn', 'grip ' + g.toFixed(1) + '%'); }
   setHint(save.tb > 0 ? 'Hold GO to stage. The transbrake locks your launch rpm. Release GO on green.' : 'Hold GO to stage the car. Hold GAS to rev to the IDEAL marker.');
-  coach('Tutorial 2 of 5', 'Hold GO, then rev with GAS', 'Hold GO to stage. Hold GAS until the needle sits on the IDEAL marker, and keep it there.', ['btnGo', 'btnGas']);
+  coach('Tutorial 2 of 5', 'Hold GO, then rev with GAS', 'Hold GO to stage. Hold GAS until the rev ring reaches the green IDEAL marker, and keep it there.', ['btnGo', 'btnGas']);
 }
 function showGarage() {
   const wasPhase = phase; syncWear(); burnUI(false); /* ads only ever show after a finished race, never when the garage is opened mid-race */
@@ -4206,9 +4323,9 @@ function launchPlayer(rt) {
   const q = player.launchQ; sfxLaunch(q);
   const label = q === 'perfect' ? ['Perfect launch', 'ok'] : q === 'good' ? ['Good launch', 'ok'] : q === 'spin' ? ['Wheelspin', 'warn'] : ['Bogged down', 'warn'];
   callout(label[0], label[1], 'R/T ' + rt.toFixed(3) + ' · ' + (player.launchDelta >= 0 ? '+' : '') + Math.round(player.launchDelta) + ' rpm');
-  setGo(player.auto ? 'Auto' : 'Shift', 'tap');
+  setGo('Shift', 'tap');
   coach('Tutorial 4 of 5', 'Keep GAS down', player.auto ? 'If the grip bar goes red, ease off the gas for a moment. Gears shift for you.' : 'If the grip bar goes red, ease off for a moment. Then tap SHIFT when the rpm reaches the red.', ['btnGas']);
-  setHint(player.auto ? 'Keep GAS down. If the grip bar goes red, ease off.' : 'Keep GAS down, ease off if the grip bar goes red. Tap SHIFT in the red.');
+  setHint(player.auto ? 'Keep GAS down. Gears shift for you, or tap SHIFT to shift yourself.' : 'Keep GAS down, ease off if the grip bar goes red. Tap SHIFT in the red.');
 }
 
 function onGoUp() {
@@ -4223,8 +4340,8 @@ function onGoDown() {
   if (phase === 'stage' || phase === 'tree') { goArmed = true; $('btnGo').classList.add('on'); return; }
   if (phase !== 'run') return;
   if (player.mode === 'stage') { launchPlayer(raceT); return; }
-  if (player.auto || player.finished) return;
-  const q = player.shift();
+  if (player.finished) return;
+  const q = player.shift(true);
   if (!q) return;
   if (q === 'perfect') callout('Perfect shift', 'ok');
   else if (q === 'good') callout('Good shift', 'warn');
@@ -4253,7 +4370,7 @@ function update(h) {
   if (phase === 'burnout') {
     burnUpdate(h);
   } else if (phase === 'stage') {
-    if (LIVE && !LIVE.ending ? srvNow() >= LIVE.treeAt : phaseT >= treeWait) { phase = 'tree'; phaseT = 0; treeT = 0; beep(620, 0.12); setHint('Keep the needle on the marker. Release GO on green.'); coach('Tutorial 3 of 5', 'Release GO on GREEN', 'Watch the lights. Let go the instant the green comes on. Too early is a red light.', ['btnGo']); }
+    if (LIVE && !LIVE.ending ? srvNow() >= LIVE.treeAt : phaseT >= treeWait) { phase = 'tree'; phaseT = 0; treeT = 0; beep(620, 0.12); setHint('Keep the revs on the green marker. Release GO on green.'); coach('Tutorial 3 of 5', 'Release GO on GREEN', 'Watch the lights. Let go the instant the green comes on. Too early is a red light.', ['btnGo']); }
   } else if (phase === 'tree') {
     treeT += h;
     const before = Math.floor((treeT - h) / 0.5), now = Math.floor(treeT / 0.5);
@@ -4268,7 +4385,7 @@ function update(h) {
     if (player.mode === 'stage' && raceT > 1.0) { launchPlayer(1.0); callout('Too slow', 'bad', 'R/T 1.000'); }
     if (opp.mode === 'stage' && raceT >= opp.rt) opp.launch(raceT);
     if (player.mode === 'run' && !player.finished) {
-      let t = player.tl < 2.0 ? (gasHeld ? 1 : 0.4) : 1;
+      let t = gasHeld ? 1 : 0; /* v263: lifting GAS cuts the power for the whole run, not just the launch */
       if (save.lc > 0 && player.tl < 2.0) {
         if (player.gripUse > 1.0) lcAdj = Math.max(0.35, lcAdj - save.lc * 1.6 * h * player.gripUse); else lcAdj = Math.min(1, lcAdj + 1.5 * h);
         t *= lcAdj;
@@ -4650,6 +4767,8 @@ function renderGarage() {
       sb.onclick = () => { save.slipOn = !save.slipOn; if (save.slipOn) save.slipStake = null; persist(); renderGarage(); };
       L.appendChild(sb);
     } }
+  /* v263: beaten rivals and far-off locked rivals fold away so the list stays short */
+  const RVX = window.RVX || (window.RVX = { beat: false, locked: false }), RVC = { nb: 0, fb: null, nl: 0, hl: 0 };
   RIVALS.forEach((r, i) => {
     if (i >= NREAL) return;
     if (i === 20) { const h = document.createElement('div'); h.className = 'seasonhd'; const a = document.createElement('b'); a.textContent = 'Season 2 \u00b7 Chapter 1'; const c = document.createElement('i'); c.textContent = 'The Midnight Crew'; h.appendChild(a); h.appendChild(c); L.appendChild(h); }
@@ -4670,9 +4789,14 @@ function renderGarage() {
         const up = rup(i); if (up.last) { const us = document.createElement('span'); us.className = 'mk upg'; us.textContent = 'New: ' + up.last.toLowerCase(); k.appendChild(us); } }
       if (unlocked(i)) { const m = document.createElement('span'); m.className = 'mk ' + mu.kind; m.textContent = mu.kind === 'even' ? 'Even match' : mu.kind === 'out' ? mu.why : mu.off > 0 ? 'You lead ' + mu.off.toFixed(2) + ' s' : 'They lead ' + (-mu.off).toFixed(2) + ' s'; k.appendChild(m); }
       b.appendChild(k); }
+    if (save.wins[i] && save.rival !== i) { RVC.nb++; if (!RVC.fb) RVC.fb = b; if (!RVX.beat) b.classList.add('rvhide'); }
+    else if (b.disabled && !save.wins[i]) { RVC.nl++; if (RVC.nl > 2) { RVC.hl++; if (!RVX.locked) b.classList.add('rvhide'); } }
     b.onclick = () => { if (gated(i)) { gTab = 'store'; applyGTab(); renderGarage(); $('garage').scrollTo(0, 0); return; } save.rival = i; persist(); renderGarage(); };
     L.appendChild(b);
   });
+  { const tg = (txt, on, fn) => { const t = document.createElement('button'); t.type = 'button'; t.className = 'rvmore'; t.setAttribute('aria-expanded', on ? 'true' : 'false'); t.textContent = txt; t.onclick = fn; return t; };
+    if (RVC.nb) L.insertBefore(tg((RVX.beat ? 'Hide' : 'Show') + ' beaten rivals (' + RVC.nb + ')', RVX.beat, () => { RVX.beat = !RVX.beat; renderGarage(); }), RVC.fb);
+    if (RVC.hl) L.appendChild(tg(RVX.locked ? 'Hide locked rivals' : 'Show ' + RVC.hl + ' more locked rivals', RVX.locked, () => { RVX.locked = !RVX.locked; renderGarage(); })); }
 
   renderCars();
   renderEngines();
@@ -6358,7 +6482,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 /* ---------- drawing ---------- */
 const cv = $('cv'), mainCtx = cv.getContext('2d'), stageEl = $('stage');
 let ctx = mainCtx;
-let W = 400, H = 400, DPR = 1, padL = 16, padR = 16, ppm = 28, camX = 0, QCAP = 2;
+let W = 400, H = 400, DPR = 1, padL = 16, padR = 16, ppm = 28, camX = 0, QCAP = 2; let HUDF = false, HDRW = 0, GASW = 0;
 const PERF = { lvl: 0, ema: 16, t: 0 }; /* automatic quality: slow phones drop the canvas resolution and the music gets lighter */
 const F_DISP = '"Big Shoulders Display","Arial Narrow",Impact,sans-serif';
 const F_MONO = '"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace';
@@ -6371,6 +6495,8 @@ function resize() {
   cv.style.width = W + 'px'; cv.style.height = H + 'px';
   const cs = getComputedStyle($('probe'));
   padL = Math.max(16, parseFloat(cs.paddingLeft) || 0); padR = Math.max(16, parseFloat(cs.paddingRight) || 0);
+    HUDF = !!(window.matchMedia && matchMedia('(orientation: landscape) and (max-height: 560px)').matches);
+    { const tp = document.querySelector('#app > .top'); HDRW = HUDF && tp ? tp.getBoundingClientRect().width : 0; const gb = $('btnGas'); GASW = HUDF && gb ? gb.getBoundingClientRect().width : 0; }
 }
 new ResizeObserver(resize).observe(stageEl);
 addEventListener('resize', resize); addEventListener('resize', () => { try { if (phase === 'garage') drawPreview(); } catch (e) {} });
@@ -7150,49 +7276,154 @@ function puff(pt, base, sc, sx) {
   ctx.beginPath(); ctx.arc(sx(pt.x), base - 8 * sc + pt.oy * ppm * 0.1, pt.rad * (ppm / 26), 0, 7); ctx.fill();
 }
 
-function drawHud(p, o) {
-  const pad = padL, padr = padR;
-  // progress
-  const bx = pad, bw = W - pad - padr, by = 12;
-  ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(bx, by, bw, 3);
-  const pp = Math.min(1, Math.max(0, p.x / QM)), op = Math.min(1, Math.max(0, o.x / QM));
-  ctx.fillStyle = GHOST ? GHOST.look.paint : LIVE ? LIVE.g.look.paint : SG ? SG.look.paint : RIVALS[save.rival].color; ctx.beginPath(); ctx.arc(bx + bw * op, by + 1.5, 5, 0, 7); ctx.fill();
-  ctx.fillStyle = save.paint; ctx.beginPath(); ctx.arc(bx + bw * pp, by + 1.5, 5, 0, 7); ctx.fill();
-  ctx.strokeStyle = '#ffc21a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(bx + bw * pp, by + 1.5, 5, 0, 7); ctx.stroke();
-
-  // speed and time
-  const big = Math.min(58, Math.max(40, H * 0.11));
-  const w = txt(String(Math.round(p.v * MPH)), pad, 34 + big * 0.82, 'italic 900 ' + big + 'px ' + F_DISP, '#ffffff', 'left');
-  txt('MPH', pad + w + 6, 34 + big * 0.82, '700 13px ' + F_MONO, '#8c96ae', 'left');
+/* v263 floating neon HUD: a round gauge top left (speed and rev ring, or tire heat during the burnout), ET and the quarter-mile bar top center, status pills beside the gauge and name tags over the cars */
+const GA0 = Math.PI * 0.75, GSPAN = Math.PI * 1.5;
+function gArc(cx, cy, r, f0, f1, col, w) { if (f1 <= f0) return; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(cx, cy, r, GA0 + GSPAN * f0, GA0 + GSPAN * f1); ctx.stroke(); }
+function hudRR(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+function gDisc(cx, cy, R, rim) {
+  ctx.save(); ctx.shadowColor = rim; ctx.shadowBlur = 16;
+  const g = ctx.createRadialGradient(cx, cy, R * 0.15, cx, cy, R); g.addColorStop(0, 'rgba(26,18,56,.92)'); g.addColorStop(1, 'rgba(8,6,22,.88)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill(); ctx.restore();
+  ctx.strokeStyle = rim; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+}
+function hudPill(x, y, label, val, col, valCol) {
+  ctx.font = '700 11px ' + F_MONO; const lw = label ? ctx.measureText(label).width : 0;
+  ctx.font = '800 13px ' + F_MONO; const vw = val ? ctx.measureText(val).width : 0;
+  const w = 18 + lw + (label && val ? 7 : 0) + vw;
+  ctx.fillStyle = 'rgba(10,7,26,.8)'; hudRR(x, y, w, 22, 11); ctx.fill();
+  ctx.globalAlpha = 0.8; ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.stroke(); ctx.globalAlpha = 1;
+  if (label) txt(label, x + 9, y + 15, '700 11px ' + F_MONO, col, 'left');
+  if (val) txt(val, x + 9 + lw + (label ? 7 : 0), y + 15.5, '800 13px ' + F_MONO, valCol || '#f4ecff', 'left');
+  return w;
+}
+function hudBarPill(x, y, label, u, col, markU, val, valCol) {
+  const w = 160;
+  ctx.fillStyle = 'rgba(10,7,26,.8)'; hudRR(x, y, w, 22, 11); ctx.fill();
+  ctx.globalAlpha = 0.75; ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.stroke(); ctx.globalAlpha = 1;
+  txt(label, x + 9, y + 15, '700 11px ' + F_MONO, col, 'left');
+  const bx = x + 56, bw = 54;
+  ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(bx, y + 8, bw, 6);
+  ctx.fillStyle = col; ctx.fillRect(bx, y + 8, bw * Math.max(0, Math.min(1, u)), 6);
+  if (markU != null) { ctx.fillStyle = '#ece6d3'; ctx.fillRect(bx + bw * markU - 1, y + 5, 2, 12); }
+  if (val) txt(val, x + w - 9, y + 15.5, '800 12px ' + F_MONO, valCol || '#f4ecff', 'right');
+}
+function drawSpeedGauge(p, cx, cy, R) {
+  const EN = p.eng, RS = EN.shift[1], Z = EN.zone, sc = EN.red / 7500, hi = Math.ceil((EN.red + 300) / 1000) * 1000, rpm = p.rpm;
+  const fr = v => Math.max(0, Math.min(1, v / hi));
+  const hot = p.mode === 'run' && rpm >= RS && p.gear < 5 && !p.auto && !p.finished;
+  gDisc(cx, cy, R, hot ? 'rgba(255,79,163,.95)' : 'rgba(53,214,255,.8)');
+  const N = 44, rr = R * 0.82, rw = R * 0.13; ctx.lineCap = 'butt';
+  for (let i = 0; i < N; i++) {
+    const v0 = i / N * hi, v1 = (i + 0.78) / N * hi, vm = (v0 + v1) / 2;
+    const col = vm < Z[0] ? '45,212,191' : vm < Z[1] ? '56,224,123' : vm < RS ? '255,176,30' : '255,60,90';
+    gArc(cx, cy, rr, fr(v0), fr(v1), rpm >= v0 - 10 ? 'rgb(' + col + ')' : 'rgba(' + col + ',.16)', rw);
+  }
+  if (p.mode === 'stage' && phase !== 'garage') {
+    const id = p.idealRpm(); gArc(cx, cy, rr + rw * 0.8, fr(id - 250 * sc), fr(id + 250 * sc), '#ffffff', 3);
+    const a = GA0 + GSPAN * fr(id), c = Math.cos(a), s = Math.sin(a), tx = cx + c * (R - 2), ty = cy + s * (R - 2);
+    ctx.fillStyle = '#38ff82'; ctx.beginPath(); ctx.moveTo(tx - c * 9, ty - s * 9); ctx.lineTo(tx - s * 5, ty + c * 5); ctx.lineTo(tx + s * 5, ty - c * 5); ctx.closePath(); ctx.fill();
+  } else if (p.mode === 'run' && !p.auto) {
+    const pulse = hot ? 0.55 + 0.45 * Math.sin(performance.now() / 55) : 0.45;
+    gArc(cx, cy, rr + rw * 0.8, fr(RS), 1, 'rgba(255,60,90,' + pulse.toFixed(2) + ')', 3);
+  }
+  const big = Math.round(R * 0.6), by = cy + big * 0.26;
+  ctx.save(); ctx.shadowColor = 'rgba(53,214,255,.85)'; ctx.shadowBlur = 12;
+  txt(String(Math.round(p.v * MPH)), cx, by, 'italic 900 ' + big + 'px ' + F_DISP, '#ffffff', 'center'); ctx.restore();
+  txt('MPH', cx, by + Math.max(11, R * 0.17), '700 ' + Math.max(9, Math.round(R * 0.12)) + 'px ' + F_MONO, '#9be9ff', 'center');
+  txt(String(Math.round(rpm / 10) * 10) + ' RPM', cx, cy + R * 0.54, '700 ' + Math.max(9, Math.round(R * 0.12)) + 'px ' + F_MONO, hot ? '#ff7aa8' : '#ffd0e7', 'center');
+  const gr = Math.max(13, R * 0.27), ga = Math.PI * 0.3, gx = cx + Math.cos(ga) * R * 1.02, gy = cy + Math.sin(ga) * R * 1.02;
+  ctx.save(); ctx.shadowColor = 'rgba(255,79,163,.95)'; ctx.shadowBlur = 12; ctx.fillStyle = hot ? '#ffffff' : '#ff4fa3';
+  ctx.beginPath(); ctx.arc(gx, gy, gr, 0, 7); ctx.fill(); ctx.restore();
+  txt(p.mode === 'stage' ? 'N' : String(p.gear), gx, gy + gr * 0.4, 'italic 900 ' + Math.round(gr * 1.15) + 'px ' + F_DISP, '#1a0716', 'center');
+}
+function drawBurnGauge(p, cx, cy, R) {
+  const P = bn.P, S = bn.S, cl = BURN.CLS[P.cls], lo = P.amb, hiT = cl.hi + cl.band, fr = T => Math.max(0, Math.min(1, (T - lo) / ((hiT - lo) || 1)));
+  const drv = P.drive === 'F' ? 'F' : P.drive === 'R' ? 'R' : (S.TR >= S.TF ? 'R' : 'F'), T = drv === 'R' ? S.TR : S.TF;
+  const st = BURN.tireState(P.cls, T, P.amb), ws = bn.st === 'roll' ? 'ROLLING' : BURN.status(P, S), col = GAUGE[st] || '#ffa83d';
+  gDisc(cx, cy, R, 'rgba(255,168,61,.85)');
+  ctx.lineCap = 'butt'; const ro = R * 0.93, zw = Math.max(3, R * 0.06);
+  gArc(cx, cy, ro, 0, fr(cl.lo), '#6aa6ff', zw); gArc(cx, cy, ro, fr(cl.lo), fr(cl.hi), '#4be38a', zw + 2); gArc(cx, cy, ro, fr(cl.hi), 1, '#ff4b4b', zw);
+  const ri = R * 0.76, rw = R * 0.13;
+  gArc(cx, cy, ri, 0, 1, 'rgba(255,255,255,.12)', rw); gArc(cx, cy, ri, 0, Math.max(0.005, fr(T)), col, rw);
+  const a = GA0 + GSPAN * fr(T); ctx.fillStyle = '#ffffff'; ctx.strokeStyle = col; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(cx + Math.cos(a) * ri, cy + Math.sin(a) * ri, rw * 0.6, 0, 7); ctx.fill(); ctx.stroke();
+  txt(drv === 'R' ? 'REAR TIRES' : 'FRONT TIRES', cx, cy - R * 0.3, '700 ' + Math.max(8, Math.round(R * 0.11)) + 'px ' + F_MONO, '#ffd39b', 'center');
+  const big = Math.round(R * 0.5);
+  ctx.save(); ctx.shadowColor = 'rgba(255,168,61,.85)'; ctx.shadowBlur = 12;
+  txt(Math.round(T) + '°', cx, cy + big * 0.32, 'italic 900 ' + big + 'px ' + F_DISP, '#ffffff', 'center'); ctx.restore();
+  const bf = '800 ' + Math.max(9, Math.round(R * 0.12)) + 'px ' + F_MONO; ctx.font = bf;
+  const bw = ctx.measureText(ws).width + 14, bh = Math.max(16, R * 0.2), bx = cx - bw / 2, byy = cy + R * 0.42;
+  ctx.fillStyle = GAUGE[ws] || col; hudRR(bx, byy, bw, bh, bh / 2); ctx.fill();
+  txt(ws, cx, byy + bh * 0.72, bf, '#0a0716', 'center');
+  return { drv, other: drv === 'R' ? 'F' : 'R' };
+}
+function drawTopBar(p, o, left) {
   const et = p.finished ? p.marks[1320].t : (p.rollAt !== null ? Math.max(0, p.clock - p.rollAt) : 0);
-  txt('ET ' + et.toFixed(2) + ' s', pad, 34 + big * 0.82 + 22, '600 15px ' + F_MONO, p.finished ? '#38e07b' : '#ece6d3', 'left');
-
-  if (p.mode === 'run' && p.tl < 2.6 && !p.finished) {
-    const gx = pad, gy = 34 + big * 0.82 + 34, gw = 120, u = Math.min(p.gripUse, 1.5) / 1.5;
-    ctx.fillStyle = 'rgba(236,230,211,.14)'; ctx.fillRect(gx, gy, gw, 8);
-    ctx.fillStyle = p.gripUse > 1.02 ? '#ff4b4b' : '#38e07b'; ctx.fillRect(gx, gy, gw * u, 8);
-    ctx.fillStyle = '#ece6d3'; ctx.fillRect(gx + gw / 1.5 - 1, gy - 3, 2, 14);
-    txt('GRIP', gx + gw + 8, gy + 8, '700 11px ' + F_MONO, '#8c96ae', 'left');
+  const s = 'ET ' + et.toFixed(2), f = 'italic 900 26px ' + F_DISP; ctx.font = f; const w = ctx.measureText(s).width + 36;
+  const rgt = W - (HUDF ? HDRW + 14 : padR + 60), cx = Math.max(left + w / 2, Math.min(W / 2, (left + rgt) / 2));
+  ctx.fillStyle = 'rgba(10,7,26,.8)'; hudRR(cx - w / 2, 6, w, 34, 10); ctx.fill();
+  ctx.strokeStyle = p.finished ? 'rgba(56,224,123,.8)' : 'rgba(255,255,255,.28)'; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.save(); ctx.shadowColor = p.finished ? 'rgba(56,224,123,.8)' : 'rgba(255,255,255,.45)'; ctx.shadowBlur = 8;
+  txt(s, cx, 32, f, p.finished ? '#7dffb0' : '#ffffff', 'center'); ctx.restore();
+  const bw = Math.max(w, Math.min(W * 0.3, 300, (Math.min(cx - left, rgt - cx) - 4) * 2)), bx = cx - bw / 2, by = 47;
+  ctx.fillStyle = 'rgba(10,7,26,.8)'; hudRR(bx - 2, by - 2, bw + 4, 10, 5); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.16)'; hudRR(bx, by, bw, 6, 3); ctx.fill();
+  const pp = Math.min(1, Math.max(0, p.x / QM)), op = Math.min(1, Math.max(0, o.x / QM));
+  const g = ctx.createLinearGradient(bx, 0, bx + bw, 0); g.addColorStop(0, '#35d6ff'); g.addColorStop(1, '#ff4fa3');
+  ctx.fillStyle = g; hudRR(bx, by, Math.max(6, bw * pp), 6, 3); ctx.fill();
+  const dot = (u, c, ring) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(bx + bw * u, by + 3, 6, 0, 7); ctx.fill(); ctx.strokeStyle = ring; ctx.lineWidth = 2; ctx.stroke(); };
+  dot(op, GHOST ? GHOST.look.paint : LIVE ? LIVE.g.look.paint : SG ? SG.look.paint : RIVALS[save.rival].color, '#0a0716');
+  dot(pp, save.paint, '#ffc21a');
+}
+function oppName() { try { return (LIVE ? LIVE.oppName : SG ? SG.name : GHOST ? (GHOST.name || 'Ghost') : RIVALS[save.rival].name) || 'Rival'; } catch (e) { return 'Rival'; } }
+function hudTag(r, base, sc, label, col) {
+  const L = 4.4 * ppm * sc, xf = (r.x - camX) * ppm, ax = xf - L * 0.32, ay = base - L * 0.27;
+  if (ax < -20 || ax > W + 20) return;
+  ctx.font = 'italic 900 17px ' + F_DISP; const w = ctx.measureText(label).width + 20;
+  let tx = ax + 30; if (tx + w > W - padR - 4) tx = W - padR - 4 - w; const ty = ay - 30;
+  ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(tx, ty + 11); ctx.stroke();
+  ctx.fillStyle = 'rgba(10,7,26,.84)'; hudRR(tx, ty, w, 22, 6); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.stroke();
+  txt(label, tx + 10, ty + 17, 'italic 900 17px ' + F_DISP, col, 'left');
+}
+function drawTags(p, o) {
+  if (replay || !(p.mode === 'run' || phase === 'done') || phase === 'foul') return;
+  const lead = p.x >= o.x;
+  hudTag(o, H * 0.525, 0.88, oppName().toUpperCase() + (lead ? ' · 2ND' : ' · 1ST'), '#ffd66e');
+  hudTag(p, H * 0.745, 1, 'YOU · ' + (lead ? '1ST' : '2ND'), '#7fe6ff');
+}
+function drawHud(p, o) {
+  const R = Math.round(Math.max(48, Math.min(96, H * 0.21))), gcx = padL + R + 2, gcy = 8 + R;
+  drawTopBar(p, o, gcx + R + 12 + 172);
+  const burning = phase === 'burnout' && bn.P && bn.S;
+  let bi = null;
+  if (burning) bi = drawBurnGauge(p, gcx, gcy, R); else drawSpeedGauge(p, gcx, gcy, R);
+  const px = gcx + R + 12; let py = Math.max(10, gcy - R + 6); const step = 28;
+  if (burning) {
+    const id = p.idealRpm ? p.idealRpm() : 0;
+    hudPill(px, py, 'RPM', String(Math.round(p.rpm / 10) * 10), '#35d6ff'); py += step;
+    if (id) { hudPill(px, py, 'IDEAL', String(Math.round(id / 10) * 10), '#38ff82'); py += step; }
+    const S = bn.S, P = bn.P, k = bi.other, Tk = k === 'F' ? S.TF : S.TR, held = k === 'F' ? (P.drive === 'R' || S.brF > 0.5) : (P.drive === 'F' || S.brR > 0.5), spin = (k === 'F' ? S.spF : S.spR) > 0.1;
+    hudPill(px, py, k === 'F' ? 'FRONT' : 'REAR', Math.round(Tk) + '°F' + (held ? ' · HELD' : spin ? ' · SPIN' : ''), '#8fb6ff'); py += step;
+    ctx.font = '700 10px ' + F_MONO; let lx = px + 4; const key = [['COLD', '#6aa6ff'], ['GRIP', '#4be38a'], ['HOT', '#ff4b4b']];
+    for (const kk of key) { ctx.fillStyle = kk[1]; ctx.beginPath(); ctx.arc(lx + 4, py + 7, 4, 0, 7); ctx.fill(); lx += 12 + txt(kk[0], lx + 12, py + 11, '700 10px ' + F_MONO, '#e6dcff', 'left') + 8; }
+  } else if (phase !== 'garage') {
+    if (p.mode === 'stage') { hudPill(px, py, 'IDEAL', String(Math.round(p.idealRpm() / 10) * 10) + ' RPM', '#38ff82'); py += step; }
+    else if (p.mode === 'run' && p.auto && !p.finished) { hudPill(px, py, 'AUTO', 'SHIFT', '#c9b8ff'); py += step; }
+    else if (p.mode === 'run' && !p.auto && !p.finished) { const RS = p.eng.shift[1], hot = p.rpm >= RS && p.gear < 5; hudPill(px, py, hot ? 'SHIFT!' : 'SHIFT', hot ? '' : String(Math.round(RS / 10) * 10), hot ? '#ff5a8a' : '#c9b8ff'); py += step; }
+    if (p.mode === 'run' && p.tl < 2.6 && !p.finished) { hudBarPill(px, py, 'GRIP', Math.min(p.gripUse, 1.5) / 1.5, p.gripUse > 1.02 ? '#ff4b4b' : '#38e07b', 1 / 1.5, ''); py += step; }
   }
-  if ((p.eng.turbo || p.eng.bst) && phase !== 'garage' && !(p.mode === 'run' && p.tl > (p.eng.bst ? 12 : 5))) {
-    const gx = pad, gy = 34 + big * 0.82 + 52, gw = 120;
-    ctx.fillStyle = 'rgba(236,230,211,.14)'; ctx.fillRect(gx, gy, gw, 8);
-    ctx.fillStyle = p.boost > 0.95 ? '#9fc0ff' : '#5f86ff'; ctx.fillRect(gx, gy, gw * (p.eng.bst ? Math.min(1, p.boost) : Math.max(0, (p.boost - 0.35) / 0.65)), 8);
-    txt(p.eng.bst ? Math.round(p.psi) + ' PSI' : 'BOOST', gx + gw + 8, gy + 8, '700 11px ' + F_MONO, '#8c96ae', 'left');
+  if ((p.eng.turbo || p.eng.bst) && phase !== 'garage' && !burning && !(p.mode === 'run' && p.tl > (p.eng.bst ? 12 : 5))) {
+    hudBarPill(px, py, p.eng.bst ? 'PSI' : 'BOOST', p.eng.bst ? Math.min(1, p.boost) : Math.max(0, (p.boost - 0.35) / 0.65), p.boost > 0.95 ? '#9fc0ff' : '#5f86ff', null, p.eng.bst ? String(Math.round(p.psi)) : ''); py += step;
   }
-  if (phase !== 'garage' && p.eng && p.eng.rho != null) {
+  if (phase !== 'garage' && p.eng && p.eng.rho != null && !burning) {
     const tp = 86 + 10 * (p.soak || 0) + 28 * p.eng.rho * (p.mode === 'run' ? Math.min(1, p.tl / 9) : 0.15), hot = tp >= 108;
-    const gx = pad, gy = 34 + big * 0.82 + ((p.eng.turbo || p.eng.bst) ? 80 : 62), gw = 120, u = Math.max(0, Math.min(1, (tp - 80) / 50));
-    ctx.fillStyle = 'rgba(236,230,211,.14)'; ctx.fillRect(gx, gy, gw, 8);
-    ctx.fillStyle = tp >= 118 ? '#ff4b4b' : hot ? '#ffb21a' : '#3fd0c8'; ctx.fillRect(gx, gy, gw * u, 8);
-    ctx.fillStyle = '#ece6d3'; ctx.fillRect(gx + gw * (108 - 80) / 50 - 1, gy - 3, 2, 14);
-    txt(Math.round(tp) + '\u00B0C', gx + gw + 8, gy + 8, '700 11px ' + F_MONO, hot ? '#ffb21a' : '#8c96ae', 'left');
+    const c = tp >= 118 ? '#ff4b4b' : hot ? '#ffb21a' : '#3fd0c8';
+    hudBarPill(px, py, 'ENGINE', (tp - 80) / 50, c, (108 - 80) / 50, Math.round(tp) + '°C', hot ? '#ffb21a' : '#f4ecff'); py += step;
     if (hot && p.mode === 'run' && !p._hot) { p._hot = 1; callout('Running hot', 'warn', 'power fading'); }
   }
   drawTree(p, o);
-  drawStrip(p);
+  drawTags(p, o);
 }
-
 function bulb(x, y, r, on, rgb) {
   const gr = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
   if (on) { gr.addColorStop(0, '#fff'); gr.addColorStop(0.35, 'rgb(' + rgb + ')'); gr.addColorStop(1, 'rgba(' + rgb + ',.75)'); }
@@ -7203,7 +7434,7 @@ function bulb(x, y, r, on, rgb) {
 }
 function drawTree(p, o) {
   const r = Math.min(7.5, Math.max(5.5, W * 0.019)), pitch = r * 2.55, bw = pitch * 2 + r * 0.8, bh = pitch * 7 + r * 0.8;
-  const x0 = W - padR - bw, y0 = 28;
+  const x0 = W - padR - bw, y0 = HUDF ? 56 : 28;
   ctx.fillStyle = 'rgba(8,6,22,.82)'; ctx.beginPath();
   if (ctx.roundRect) ctx.roundRect(x0, y0, bw, bh, 8); else ctx.rect(x0, y0, bw, bh);
   ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 1; ctx.stroke();
@@ -7340,13 +7571,13 @@ function musicTick() {
 }
 
 function applyGfx() {
-  const g = save.gfx || 'auto';
-  if (g === 'high') { PERF.lvl = 0; QCAP = 2; } else if (g === 'low') { PERF.lvl = 2; QCAP = 1; } else if (PERF.lvl === 0) QCAP = 2;
+  const g = save.gfx || 'high';
+  if (g === 'high') { PERF.lvl = 0; QCAP = 3; } else if (g === 'low') { PERF.lvl = 2; QCAP = 1; } else if (PERF.lvl === 0) QCAP = 2;
   PERF.ema = 16; PERF.t = 0;
   try { resize(); } catch (e) {}
 }
 function perfWatch(ms) {
-  if (save.gfx === 'high' || save.gfx === 'low') return;
+  if ((save.gfx || 'high') !== 'auto') return;
   if (document.hidden || !(ms > 0) || ms > 250) return;
   PERF.ema += 0.06 * (ms - PERF.ema);
   if (PERF.ema > 27) { PERF.t += ms; if (PERF.t > 2500 && PERF.lvl < 2) { PERF.lvl++; PERF.t = 0; PERF.ema = 16; QCAP = PERF.lvl === 1 ? 1.25 : 1; try { resize(); } catch (e) {} } }
@@ -8454,7 +8685,7 @@ function introScene() { if (!save.seen.k2intro && !needStarter) playScene('k2int
   const on = stEl('stOn'), off = stEl('stOff');
   const sync = () => { on.setAttribute('aria-pressed', save.cuts !== 0 ? 'true' : 'false'); off.setAttribute('aria-pressed', save.cuts === 0 ? 'true' : 'false'); };
   const gb = { auto: stEl('gfxAuto'), high: stEl('gfxHigh'), low: stEl('gfxLow') };
-  const gSync = () => { const g = save.gfx || 'auto'; Object.keys(gb).forEach(k => gb[k].setAttribute('aria-pressed', k === g ? 'true' : 'false')); };
+  const gSync = () => { const g = save.gfx || 'high'; Object.keys(gb).forEach(k => gb[k].setAttribute('aria-pressed', k === g ? 'true' : 'false')); };
   Object.keys(gb).forEach(k => { gb[k].onclick = () => { save.gfx = k; persist(); gSync(); applyGfx(); }; });
   gSync(); applyGfx();
   { const vo = stEl('vbOn'), vf = stEl('vbOff'), vs = () => { vo.setAttribute('aria-pressed', save.vib !== false ? 'true' : 'false'); vf.setAttribute('aria-pressed', save.vib === false ? 'true' : 'false'); };
