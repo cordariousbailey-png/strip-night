@@ -2185,7 +2185,7 @@ class Racer {
     const va = this.v - this.cond.wind, res = 0.5 * 1.2 * this.cond.rho * this.cdA * va * Math.abs(va) + (this.v > 0.05 ? this.rr * mass * 9.81 : 0);
     let a = (F - res) / mass;
     if (this.finished) { a = -(this.v > 0.3 ? 7.5 : 0); this.spin = false; }
-    if (this.auto && !this.finished && this.gear < 5 && this.rpm >= this.shiftRpm) {
+    if (this.auto && !this.finished && this.gear < 5 && this.rpm >= this.shiftRpm && !(this.gear === 1 && this.v < 9)) { /* v263: no auto upshift out of 1st while the car is barely rolling (tires spinning off the line) */
       if (this.missP && this.hold == null) { this.hold = Math.random() < this.missP ? 0.25 : 0; if (this.hold) this.mistake = this.mistake || 'Missed a shift'; }
       if (this.hold > 0) this.hold -= dt; else { this.shift(); this.hold = null; }
     }
@@ -3630,7 +3630,7 @@ function audioTick() {
   }
   const t = AC.currentTime, live = phase !== 'garage' && phase !== 'done' && !document.hidden;
   const dt = Math.min(0.1, (performance.now() - (AU.last || performance.now())) / 1000); AU.last = performance.now();
-  const load = player.mode === 'stage' ? (phase === 'burnout' && bn.P ? Math.max(0.1, bn.thr) : gasHeld || tbHold() ? 1 : 0.1) : (player.finished ? 0.02 : player.shiftT > 0 ? 0.06 : 1);
+  const load = player.mode === 'stage' ? (phase === 'burnout' && bn.P ? Math.max(0.1, bn.thr) : gasHeld || tbHold() ? 1 : 0.1) : (player.finished ? 0.02 : player.shiftT > 0 ? 0.06 : Math.max(0.06, player.throttle));
   const red = player.eng.red || 7500;
   const lim = live && load > 0.5 && player.rpm > red * 0.975 && !player.finished && player.mode === 'stage';
   const cut = lim && Math.floor(performance.now() / 65) % 2 ? 0.25 : 1;
@@ -4309,7 +4309,7 @@ function update(h) {
     if (player.mode === 'stage' && raceT > 1.0) { launchPlayer(1.0); callout('Too slow', 'bad', 'R/T 1.000'); }
     if (opp.mode === 'stage' && raceT >= opp.rt) opp.launch(raceT);
     if (player.mode === 'run' && !player.finished) {
-      let t = player.tl < 2.0 ? (gasHeld ? 1 : 0.4) : 1;
+      let t = gasHeld ? 1 : 0; /* v263: lifting GAS cuts the power for the whole run, not just the launch */
       if (save.lc > 0 && player.tl < 2.0) {
         if (player.gripUse > 1.0) lcAdj = Math.max(0.35, lcAdj - save.lc * 1.6 * h * player.gripUse); else lcAdj = Math.min(1, lcAdj + 1.5 * h);
         t *= lcAdj;
