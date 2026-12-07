@@ -8,6 +8,8 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -146,3 +148,13 @@ jobs:
           name: strip-night-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: ignore
+      - name: Post the Play Store bundle as a plain download (no zip)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          if [ ! -f "$AAB" ]; then echo "No bundle this run."; exit 0; fi
+          V="1.0.${{ github.run_number }}"
+          cp "$AAB" "strip-night-$V.aab"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "strip-night-$V-test.apk"
+          gh release create "v$V" "strip-night-$V.aab" "strip-night-$V-test.apk" --target "${{ github.sha }}" --title "Strip Night $V" --notes "strip-night-$V.aab is the file to upload to Google Play. strip-night-$V-test.apk is for installing on your phone to test."
