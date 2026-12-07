@@ -1122,7 +1122,7 @@ body.burning .dock .inner { grid-template-columns: 1.15fr .85fr 1.15fr; }
   #stage { grid-column: 1 !important; grid-row: 1 !important; }
   #app > .top { position: absolute; top: 8px; right: max(10px, env(safe-area-inset-right, 0px)); left: auto; z-index: 30; grid-column: auto; grid-row: auto; background: none !important; border: 0 !important; box-shadow: none !important; }
   #app > .top .inner { min-height: 0 !important; padding: 0 !important; gap: 6px; width: auto; max-width: none; }
-  #app > .top h1 { display: none; }
+  #app > .top h1, #app > .top .cash { display: none !important; }
   #app > .top .chip, #app > .top .cash { height: 32px; min-height: 32px; padding: 0 10px; font-size: 12px; border-radius: 999px; background: rgba(10,7,26,.78); border: 1.5px solid rgba(53,214,255,.6); box-shadow: 0 0 12px rgba(53,214,255,.35); color: #f4ecff; display: inline-flex; align-items: center; }
   #app > .top .gearbtn { width: 32px; padding: 0; justify-content: center; }
   #app > .top .cash { border-color: rgba(56,224,123,.7); box-shadow: 0 0 12px rgba(56,224,123,.3); color: #7dffb0; font-weight: 800; }
@@ -7360,6 +7360,7 @@ function drawBurnGauge(p, cx, cy, R) {
 function drawTopBar(p, o, left) {
   const et = p.finished ? p.marks[1320].t : (p.rollAt !== null ? Math.max(0, p.clock - p.rollAt) : 0);
   const s = 'ET ' + et.toFixed(2), f = 'italic 900 26px ' + F_DISP; ctx.font = f; const w = ctx.measureText(s).width + 36;
+  if (HUDF && (!HDRW || DRAW_N % 30 === 0)) { const tp = document.querySelector('#app > .top'); if (tp) HDRW = tp.getBoundingClientRect().width; }
   const rgt = W - (HUDF ? HDRW + 14 : padR + 60), cx = Math.max(left + w / 2, Math.min(W / 2, (left + rgt) / 2));
   ctx.fillStyle = 'rgba(10,7,26,.8)'; hudRR(cx - w / 2, 6, w, 34, 10); ctx.fill();
   ctx.strokeStyle = p.finished ? 'rgba(56,224,123,.8)' : 'rgba(255,255,255,.28)'; ctx.lineWidth = 1.2; ctx.stroke();
