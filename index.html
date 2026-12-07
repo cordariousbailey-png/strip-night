@@ -1153,6 +1153,34 @@ body.burning .dock .inner { grid-template-columns: 1.15fr .85fr 1.15fr; }
   #condChip { top: 62px; left: auto; right: 76px; transform: none; font-size: 10px; padding: 2px 9px; }
   #coach { top: 70px; left: 50%; right: auto; transform: translateX(-50%); width: min(440px, 46%); }
 }
+/* v263 compact results for landscape phones: time slip on the left, result, payout and buttons on the right, all on one screen */
+@media (orientation: landscape) and (max-height: 560px) {
+  #slipSheet .sheet { display: grid !important; grid-template-columns: minmax(0, 1.3fr) minmax(0, .5fr) minmax(0, .5fr); grid-template-areas: "slip rb rb" "slip pay pay" "slip ad ad" "slip again again" "slip rep gar"; column-gap: 16px; row-gap: 6px; align-content: center; align-items: start; width: 100%; max-width: 1000px; min-height: 100%; box-sizing: border-box; padding: 6px max(14px, env(safe-area-inset-right, 0px)) 6px max(14px, env(safe-area-inset-left, 0px)) !important; }
+  #slipSheet:has(#btnReplay[hidden]) .sheet { grid-template-areas: "slip rb rb" "slip pay pay" "slip ad ad" "slip again again" "slip gar gar"; }
+  #resBanner { grid-area: rb; margin: 0 !important; }
+  #resBanner .stamp { font-size: clamp(26px, 9vh, 42px); padding: 3px 14px 2px; border-width: 3px; }
+  #resBanner small { margin-top: 4px; font-size: 11px; }
+  #slip { grid-area: slip; margin: 0 !important; max-height: calc(100vh - 12px); overflow-y: auto; padding: 8px 12px 8px !important; align-self: center; }
+  #slip .slip-h { padding-bottom: 5px; margin-bottom: 4px; }
+  #slip .slip-h b { font-size: 16px; }
+  #slip .slip-h span { font-size: 10px; margin-top: 2px; }
+  #slip .slip-cls { margin: 0 0 2px; gap: 0; font-size: 9.5px; line-height: 1.3; }
+  #slip .sg { padding: 2px 0; font-size: 12px; gap: 4px; line-height: 1.25; }
+  #slip .sg.head { font-size: 9px; padding-top: 0; line-height: 1.1; }
+  #slip .sg small { display: inline; margin-left: 5px; font-size: 9.5px; }
+  #slip .sg.big { font-size: 13.5px; }
+  #slip .slip-win { margin-top: 4px; padding-top: 4px; font-size: 15px; }
+  #slip .slip-win small { display: inline; margin-left: 6px; font-size: 11px; }
+  #pay { grid-area: pay; margin: 0 !important; gap: 4px; font-size: 10px; }
+  #pay span { padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.13); line-height: 1.3; }
+  #adRow { grid-area: ad; margin: 0 !important; padding: 0 !important; }
+  #adRow:empty { display: none; }
+  #adRow button { height: auto !important; min-height: 32px; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+  #btnAgain { grid-area: again; margin: 0 !important; min-height: 44px; height: 44px; font-size: 22px; }
+  #btnReplay { grid-area: rep; }
+  #btnToGarage { grid-area: gar; }
+  #btnReplay, #btnToGarage { margin: 0 !important; min-height: 38px; height: 38px; font-size: 15px; letter-spacing: .04em; }
+}
 </style>
 
 <div id="app">
