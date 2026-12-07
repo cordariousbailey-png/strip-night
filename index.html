@@ -1214,6 +1214,21 @@ body.burning .dock .inner { grid-template-columns: 1.15fr .85fr 1.15fr; }
   #garage .sheet > .fold { margin-bottom: 6px; }
   #garage .sheet > .fold > summary { min-height: 36px; padding: 2px 10px; font-size: 9.5px; letter-spacing: .03em; line-height: 1.15; gap: 6px; }
 }
+/* v263 rivals list: beaten and far-off locked rivals fold away; compact cards on landscape phones */
+#rivalList .rival.rvhide { display: none !important; }
+.rvmore { grid-column: 1 / -1; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px dashed #61445b; background: transparent; color: #cdbfd8; font: 800 11px var(--f-body); letter-spacing: .08em; text-transform: uppercase; }
+.rvmore[aria-expanded="true"] { border-style: solid; color: #ff9ab4; }
+@media (orientation: landscape) and (max-height: 600px) {
+  #rivalList { gap: 6px !important; }
+  #rivalList .rival { padding: 6px 10px; gap: 0 10px; border-radius: 10px; }
+  #rivalList .rival .rn { font-size: 17px; }
+  #rivalList .rival .rp { font-size: 12px; }
+  #rivalList .rival .rc { font-size: 11px; }
+  #rivalList .rival .re { font-size: 10.5px; }
+  #rivalList .rival .rk { margin-top: 3px; gap: 3px 6px; font-size: 9.5px; }
+  #rivalList .rival .rk .mk { font-size: 8.5px; padding: 0 5px; }
+  #rivalList .rival .sp { height: 46px; bottom: 4px; }
+}
 </style>
 
 <div id="app">
@@ -4752,6 +4767,8 @@ function renderGarage() {
       sb.onclick = () => { save.slipOn = !save.slipOn; if (save.slipOn) save.slipStake = null; persist(); renderGarage(); };
       L.appendChild(sb);
     } }
+  /* v263: beaten rivals and far-off locked rivals fold away so the list stays short */
+  const RVX = window.RVX || (window.RVX = { beat: false, locked: false }), RVC = { nb: 0, fb: null, nl: 0, hl: 0 };
   RIVALS.forEach((r, i) => {
     if (i >= NREAL) return;
     if (i === 20) { const h = document.createElement('div'); h.className = 'seasonhd'; const a = document.createElement('b'); a.textContent = 'Season 2 \u00b7 Chapter 1'; const c = document.createElement('i'); c.textContent = 'The Midnight Crew'; h.appendChild(a); h.appendChild(c); L.appendChild(h); }
@@ -4772,9 +4789,14 @@ function renderGarage() {
         const up = rup(i); if (up.last) { const us = document.createElement('span'); us.className = 'mk upg'; us.textContent = 'New: ' + up.last.toLowerCase(); k.appendChild(us); } }
       if (unlocked(i)) { const m = document.createElement('span'); m.className = 'mk ' + mu.kind; m.textContent = mu.kind === 'even' ? 'Even match' : mu.kind === 'out' ? mu.why : mu.off > 0 ? 'You lead ' + mu.off.toFixed(2) + ' s' : 'They lead ' + (-mu.off).toFixed(2) + ' s'; k.appendChild(m); }
       b.appendChild(k); }
+    if (save.wins[i] && save.rival !== i) { RVC.nb++; if (!RVC.fb) RVC.fb = b; if (!RVX.beat) b.classList.add('rvhide'); }
+    else if (b.disabled && !save.wins[i]) { RVC.nl++; if (RVC.nl > 2) { RVC.hl++; if (!RVX.locked) b.classList.add('rvhide'); } }
     b.onclick = () => { if (gated(i)) { gTab = 'store'; applyGTab(); renderGarage(); $('garage').scrollTo(0, 0); return; } save.rival = i; persist(); renderGarage(); };
     L.appendChild(b);
   });
+  { const tg = (txt, on, fn) => { const t = document.createElement('button'); t.type = 'button'; t.className = 'rvmore'; t.setAttribute('aria-expanded', on ? 'true' : 'false'); t.textContent = txt; t.onclick = fn; return t; };
+    if (RVC.nb) L.insertBefore(tg((RVX.beat ? 'Hide' : 'Show') + ' beaten rivals (' + RVC.nb + ')', RVX.beat, () => { RVX.beat = !RVX.beat; renderGarage(); }), RVC.fb);
+    if (RVC.hl) L.appendChild(tg(RVX.locked ? 'Hide locked rivals' : 'Show ' + RVC.hl + ' more locked rivals', RVX.locked, () => { RVX.locked = !RVX.locked; renderGarage(); })); }
 
   renderCars();
   renderEngines();
