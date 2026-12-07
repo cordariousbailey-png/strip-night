@@ -7589,10 +7589,16 @@ function frame(ts) {
   const raw = ts - last, gar = phase === 'garage' || phase === 'done'; let dt = raw / 1000; last = ts; if (dt > 0.1) dt = 0.1;
   if (FX.slow > 0) { if (!replay && phase === 'run') { dt *= 0.3; FX.slow -= raw / 1000; } else FX.slow = 0; } /* finish slow-motion */
   acc += dt; const h = 1 / 240; let n = 0;
-  if (replay) replayStep(dt); else { while (acc >= h && n < 40) { update(h); acc -= h; n++; } if (n >= 40) acc = 0; }
-  if (!(gar && !replay && ts - (frame.ld || 0) < 45)) { frame.ld = ts; draw(); } /* the garage and cutscenes only need about 22 fps */
-  audioTick(); perfWatch(raw);
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); /* schedule the next frame first, so one bad frame can never stop the game loop and freeze the screen */
+  try { if (replay) replayStep(dt); else { while (acc >= h && n < 40) { update(h); acc -= h; n++; } if (n >= 40) acc = 0; } } catch (e) { frameErr('update', e); }
+  try { if (!(gar && !replay && ts - (frame.ld || 0) < 45)) { frame.ld = ts; draw(); } } catch (e) { frameErr('draw', e); } /* the garage and cutscenes only need about 22 fps */
+  try { audioTick(); perfWatch(raw); } catch (e) { frameErr('audio', e); }
+}
+/* a frame that throws is skipped and remembered (Settings can show it); a race that keeps throwing is ended back to the garage instead of hanging */
+function frameErr(where, e) {
+  const now = performance.now(); if (now - (frameErr.t0 || 0) > 2000) { frameErr.t0 = now; frameErr.n = 0; } frameErr.n++; frameErr.last = where + ': ' + (e && (e.stack || e.message) || e);
+  try { console.error('[frame]', frameErr.last); } catch (x) {}
+  if (frameErr.n > 60 && phase !== 'garage') { frameErr.n = 0; try { particles.length = 0; phase = 'garage'; $('garage').hidden = false; setHint('Something went wrong in that race. Back to the garage.'); renderGarage(); } catch (x) {} }
 }
 
 
