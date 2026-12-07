@@ -1130,12 +1130,12 @@ body.burning .dock .inner { grid-template-columns: 1.15fr .85fr 1.15fr; }
   #app .pad::after { display: none; }
   #app .pad small { font-size: 10px; line-height: 1.1; opacity: .85; white-space: normal; }
   #app .pad:active, #app .pad.on { transform: scale(.95); }
-  #app #btnGas { right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: clamp(72px, 21vh, 100px); height: clamp(130px, 48vh, 230px); border-radius: 999px !important; justify-content: flex-end; padding-bottom: 18px; font-size: clamp(24px, 7.5vh, 32px); background: linear-gradient(180deg, #ffe7a3, #ff9a3c) !important; color: #3a1a00 !important; box-shadow: 0 0 28px rgba(255,168,61,.75) !important; }
+  #app #btnGas { left: max(12px, env(safe-area-inset-left, 0px)); right: auto; bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: clamp(72px, 21vh, 100px); height: clamp(130px, 48vh, 230px); border-radius: 999px !important; justify-content: flex-end; padding-bottom: 18px; font-size: clamp(24px, 7.5vh, 32px); background: linear-gradient(180deg, #ffe7a3, #ff9a3c) !important; color: #3a1a00 !important; box-shadow: 0 0 28px rgba(255,168,61,.75) !important; }
   #app #btnGas.on { box-shadow: 0 0 40px rgba(255,190,90,1) !important; filter: brightness(1.1); }
-  #app #btnGo { right: calc(max(12px, env(safe-area-inset-right, 0px)) + clamp(72px, 21vh, 100px) + 14px); bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: clamp(100px, 34vh, 150px); height: clamp(100px, 34vh, 150px); border-radius: 50% !important; font-size: clamp(22px, 7vh, 34px); line-height: .95; background: radial-gradient(circle at 50% 32%, #ff8cc4, #e0346f 70%) !important; color: #fff !important; box-shadow: 0 0 30px rgba(255,79,163,.85) !important; }
+  #app #btnGo { right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); width: clamp(100px, 34vh, 150px); height: clamp(100px, 34vh, 150px); border-radius: 50% !important; font-size: clamp(22px, 7vh, 34px); line-height: .95; background: radial-gradient(circle at 50% 32%, #ff8cc4, #e0346f 70%) !important; color: #fff !important; box-shadow: 0 0 30px rgba(255,79,163,.85) !important; }
   #app #btnGo.on { box-shadow: 0 0 44px rgba(255,120,190,1) !important; }
   #app #btnGo small { display: block; max-width: 80%; color: #2a0716; opacity: 1; font-weight: 700; }
-  #app .nosCol { position: absolute; left: max(12px, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 20; margin: 0 !important; display: flex; flex-direction: row; align-items: flex-end; gap: 12px; }
+  #app .nosCol { position: absolute; left: auto; right: calc(max(12px, env(safe-area-inset-right, 0px)) + clamp(100px, 34vh, 150px) + 12px); flex-direction: row-reverse !important; bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 20; margin: 0 !important; display: flex; flex-direction: row; align-items: flex-end; gap: 12px; }
   #app .nosCol .pad { position: relative; flex: none; border-radius: 50% !important; background: rgba(10,7,26,.8) !important; color: #f4ecff !important; }
   #app #btnNos { width: clamp(72px, 25vh, 96px); height: clamp(72px, 25vh, 96px); font-size: clamp(18px, 6vh, 26px); border-color: #35d6ff !important; box-shadow: 0 0 20px rgba(53,214,255,.6), inset 0 0 12px rgba(53,214,255,.25) !important; }
   #app #btnScr { width: clamp(62px, 21vh, 80px); height: clamp(62px, 21vh, 80px); font-size: clamp(11px, 3.6vh, 15px); border-color: #8b5cf6 !important; box-shadow: 0 0 18px rgba(139,92,246,.6) !important; }
@@ -1143,13 +1143,13 @@ body.burning .dock .inner { grid-template-columns: 1.15fr .85fr 1.15fr; }
   #app #btnLL { width: clamp(66px, 22vh, 86px); height: clamp(66px, 22vh, 86px); font-size: clamp(11px, 3.6vh, 14px) !important; border-color: #35d6ff !important; }
   #app #btnNos small, #app #btnScr small, #app #btnBurn small, #app #btnLL small { font-size: 9px; color: inherit; }
   #app #btnNos:disabled, #app #btnScr:disabled { opacity: .45; }
-  #app #hint { position: absolute; z-index: 19; left: 50%; bottom: max(10px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: max-content; max-width: 38%; margin: 0; padding: 4px 12px; border-radius: 999px; background: rgba(10,7,26,.76); color: #e6dcff; font-size: 11px; line-height: 1.25; text-align: center; pointer-events: none; }
+  #app #hint { position: absolute; z-index: 19; left: calc(max(12px, env(safe-area-inset-left, 0px)) + clamp(72px, 21vh, 100px) + 14px); bottom: max(10px, env(safe-area-inset-bottom, 0px)); transform: none; width: max-content; max-width: 30%; margin: 0; padding: 4px 12px; border-radius: 999px; background: rgba(10,7,26,.76); color: #e6dcff; font-size: 11px; line-height: 1.25; text-align: center; pointer-events: none; }
   #app #hint:empty { display: none; }
-  #burnPanel { left: 50% !important; right: auto !important; bottom: calc(max(10px, env(safe-area-inset-bottom, 0px)) + 34px) !important; transform: translateX(-50%); width: max-content; max-width: 40%; padding: 5px 10px !important; border-radius: 999px !important; background: rgba(10,7,26,.8) !important; border: 1.5px solid rgba(56,224,123,.55) !important; }
+  #burnPanel { left: calc(max(12px, env(safe-area-inset-left, 0px)) + clamp(72px, 21vh, 100px) + 14px) !important; right: auto !important; bottom: calc(max(10px, env(safe-area-inset-bottom, 0px)) + 44px) !important; transform: none; width: max-content; max-width: 36%; padding: 5px 10px !important; border-radius: 999px !important; background: rgba(10,7,26,.8) !important; border: 1.5px solid rgba(56,224,123,.55) !important; }
   #burnPanel .bctl { flex: none !important; gap: 8px; }
   #burnPanel .bthr { min-width: 120px; }
   #burnPanel button { border-radius: 999px !important; }
-  #condChip { top: 62px; left: auto; right: calc(max(12px, env(safe-area-inset-right, 0px)) + clamp(72px, 21vh, 100px) + 74px); transform: none; font-size: 10px; padding: 2px 9px; }
+  #condChip { top: 62px; left: auto; right: 76px; transform: none; font-size: 10px; padding: 2px 9px; }
   #coach { top: 70px; left: 50%; right: auto; transform: translateX(-50%); width: min(440px, 46%); }
 }
 </style>
@@ -7349,7 +7349,7 @@ function bulb(x, y, r, on, rgb) {
 }
 function drawTree(p, o) {
   const r = Math.min(7.5, Math.max(5.5, W * 0.019)), pitch = r * 2.55, bw = pitch * 2 + r * 0.8, bh = pitch * 7 + r * 0.8;
-  const x0 = W - padR - bw - (HUDF ? GASW + 12 : 0), y0 = HUDF ? 56 : 28;
+  const x0 = W - padR - bw, y0 = HUDF ? 56 : 28;
   ctx.fillStyle = 'rgba(8,6,22,.82)'; ctx.beginPath();
   if (ctx.roundRect) ctx.roundRect(x0, y0, bw, bh, 8); else ctx.rect(x0, y0, bw, bh);
   ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 1; ctx.stroke();
