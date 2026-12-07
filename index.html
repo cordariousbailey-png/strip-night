@@ -1200,6 +1200,20 @@ body.burning .dock .inner { grid-template-columns: 1.15fr .85fr 1.15fr; }
   #btnAgain { min-height: 38px; height: 38px; font-size: 19px; }
   #btnReplay, #btnToGarage { min-height: 32px; height: 32px; font-size: 13px; }
 }
+/* v263 tighter garage on landscape phones: slimmer tabs, the two info folds side by side, so rivals and messages show sooner */
+@media (orientation: landscape) and (max-height: 600px) {
+  #garage .sheet { grid-template-columns: minmax(0, 1.12fr) minmax(0, .5fr) minmax(0, .5fr) !important; }
+  #garage .sheet > .gbar { grid-column: 2 / 4 !important; padding: 2px 0 4px !important; height: auto !important; min-height: 0 !important; }
+  #garage .sheet > .sec { margin-top: 6px !important; }
+  #garage .sheet > :not(.gnav):not(.gbar):not(.gstage) { grid-column: 2 / 4; }
+  #garage .sheet > #hubFold:not([open]) { grid-column: 2 !important; margin-right: 4px; }
+  #garage .sheet > #clsSec:not([open]) { grid-column: 3 !important; margin-left: 4px; }
+  #garage .gbar .gtabs button { min-height: 36px !important; }
+  #garage .gsub { padding: 2px 0 !important; margin-bottom: 4px !important; }
+  #garage .gsub button { min-height: 30px !important; font-size: 11px; padding: 0 11px; }
+  #garage .sheet > .fold { margin-bottom: 6px; }
+  #garage .sheet > .fold > summary { min-height: 36px; padding: 2px 10px; font-size: 9.5px; letter-spacing: .03em; line-height: 1.15; gap: 6px; }
+}
 </style>
 
 <div id="app">
