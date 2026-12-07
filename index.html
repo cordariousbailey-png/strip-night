@@ -1180,6 +1180,25 @@ body.burning .dock .inner { grid-template-columns: 1.15fr .85fr 1.15fr; }
   #btnReplay { grid-area: rep; }
   #btnToGarage { grid-area: gar; }
   #btnReplay, #btnToGarage { margin: 0 !important; min-height: 38px; height: 38px; font-size: 15px; letter-spacing: .04em; }
+  #slip .sg > span, #slip .slip-h span { white-space: nowrap; }
+  #slip .slip-h span { overflow: hidden; text-overflow: ellipsis; }
+  #pay span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; box-sizing: border-box; }
+}
+/* very short screens (in-app viewers, small phones): drop the class lines and tighten further */
+@media (orientation: landscape) and (max-height: 330px) {
+  #slip .slip-cls, #slip .slip-h span { display: none; }
+  #slip .sg { font-size: 11px; padding: 1px 0; }
+  #slip .sg small { font-size: 8.5px; margin-left: 3px; }
+  #slip .sg.big { font-size: 12.5px; }
+  #slip .slip-h b { font-size: 14px; }
+  #slip .slip-win { font-size: 13px; }
+  #resBanner .stamp { font-size: 24px; border-width: 3px; }
+  #resBanner small { font-size: 10px; margin-top: 2px; }
+  #pay { gap: 3px; font-size: 9px; }
+  #pay span { padding: 1px 7px; }
+  #adRow button { min-height: 28px; font-size: 11px; }
+  #btnAgain { min-height: 38px; height: 38px; font-size: 19px; }
+  #btnReplay, #btnToGarage { min-height: 32px; height: 32px; font-size: 13px; }
 }
 </style>
 
