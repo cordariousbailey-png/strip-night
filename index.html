@@ -1,6 +1,43 @@
 <title>Strip Night</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+/* Crash reporting. In the Android build with Firebase Crashlytics installed, game script errors
+   are sent to Crashlytics as non-fatal reports (native crashes are caught by Crashlytics itself).
+   In a browser, or a build without the plugin, this does nothing. */
+(function () {
+  var sent = 0, seen = {};
+  function cr() { var C = window.Capacitor; return C && C.Plugins && C.Plugins.FirebaseCrashlytics; }
+  function frames(stack) {
+    var out = [];
+    String(stack || '').split('\n').forEach(function (l) {
+      var m = l.match(/at (?:(.+?) \()?(.+?):(\d+):(\d+)\)?\s*$/);
+      if (m && out.length < 30) out.push({ functionName: m[1] || '(anonymous)', fileName: (m[2] || '').split('/').pop() || 'index.html', lineNumber: +m[3], columnNumber: +m[4] });
+    });
+    return out;
+  }
+  function report(msg, stack) {
+    var c = cr(); msg = String(msg || 'Unknown error');
+    if (!c || sent >= 20 || msg === 'Script error.') return;
+    var k = msg + '|' + String(stack || '').slice(0, 300);
+    if (seen[k]) return; seen[k] = 1; sent++;
+    try {
+      var o = { message: msg.slice(0, 500) }, f = frames(stack);
+      if (f.length) o.stacktrace = f;
+      var p = c.recordException(o); if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+  window.addEventListener('error', function (e) {
+    if (!e || !e.message) return;
+    report(e.message, (e.error && e.error.stack) || ('at ' + (e.filename || 'index.html') + ':' + (e.lineno || 0) + ':' + (e.colno || 0)));
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e && e.reason;
+    report('Unhandled promise: ' + ((r && r.message) || r), r && r.stack);
+  });
+  window.snCrashLog = function (m) { var c = cr(); if (!c) return; try { var p = c.log({ message: String(m).slice(0, 300) }); if (p && p.catch) p.catch(function () {}); } catch (e) {} };
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@500;600&display=swap" media="print" onload="this.media='all'">
