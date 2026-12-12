@@ -26,9 +26,23 @@ jobs:
           sed -i -E "s#\"appId\": *\"[^\"]*\"#\"appId\": \"$APP_ID\"#" capacitor.config.json
           grep appId capacitor.config.json
       - name: Install and create Android project
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           npm install
+          # Firebase Analytics is added only when the GOOGLE_SERVICES_JSON secret exists:
+          # the plugin crashes the app on launch without that file.
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            npm install --no-save @capacitor-firebase/analytics@^6.3.1 firebase@^10.14.1
+          fi
           npx cap add android
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+            grep -q '"com.midnightgrudge.stripnight"' android/app/google-services.json || { echo "google-services.json is not for com.midnightgrudge.stripnight"; exit 1; }
+            echo "Firebase Analytics: enabled"
+          else
+            echo "Firebase Analytics: skipped (no GOOGLE_SERVICES_JSON secret)"
+          fi
           npx cap sync android
           npx capacitor-assets generate --android --iconBackgroundColor "#0b0d28" --splashBackgroundColor "#0b0d28"
       - name: Apply fixes

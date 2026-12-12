@@ -797,6 +797,23 @@ body, #app { background:#08080e; }
 /* v239 unlock reveal */
 #unl { position: fixed; inset: 0; z-index: 92; display: grid; place-items: center; background: rgba(4,3,16,.9); transition: opacity .24s; animation: fadeUp .3s both; }
 #unl.out { opacity: 0; }
+/* daily payout: a 7-day login reward calendar */
+#dlr { position: fixed; inset: 0; z-index: 93; display: grid; place-items: center; background: rgba(4,3,16,.9); animation: fadeUp .3s both; transition: opacity .24s; }
+#dlr.out { opacity: 0; }
+#dlr .unl-card { width: min(94vw, 520px); }
+.dlr-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; width: 100%; margin: 6px 0 4px; }
+.dlr-day { display: grid; justify-items: center; gap: 2px; padding: 8px 2px 7px; border-radius: 6px; border: 1px solid rgba(203,191,216,.25); background: rgba(16,10,34,.7); font: 700 11px var(--f-body); color: #8f84a3; }
+.dlr-day i { font: italic 900 15px var(--f-display); font-style: normal; color: #cbbfd8; }
+.dlr-day.got { border-color: rgba(74,255,170,.45); color: #4affaa; }
+.dlr-day.got i { color: #4affaa; }
+.dlr-day.now { border: 2px solid #ffd24a; background: linear-gradient(180deg, rgba(255,210,74,.22), rgba(255,59,92,.12)); color: #ffd24a; box-shadow: 0 0 18px rgba(255,210,74,.45); animation: dlrPulse 1.2s ease-in-out infinite alternate; }
+.dlr-day.now i { color: #fff; }
+.dlr-day.big i { color: #ff8ad8; }
+@keyframes dlrPulse { to { box-shadow: 0 0 28px rgba(255,210,74,.75); } }
+.dlr-btns { display: grid; gap: 8px; width: 100%; margin-top: 4px; }
+.dlr-btns button { font: italic 900 18px var(--f-display); letter-spacing: .06em; text-transform: uppercase; padding: 12px; border-radius: 4px 14px 4px 14px; border: 2px solid #ffd24a; background: #ffd24a; color: #1a0f24; }
+.dlr-btns button.alt { background: transparent; color: #ffd24a; }
+.dlr-btns button:disabled { opacity: .5; }
 .unl-rays { position: absolute; inset: -60%; background: repeating-conic-gradient(from 0deg, rgba(255,210,74,.16) 0 7deg, transparent 7deg 18deg); animation: unlSpin 14s linear infinite; mask-image: radial-gradient(circle, #000 0, transparent 60%); -webkit-mask-image: radial-gradient(circle, #000 0, transparent 60%); }
 @keyframes unlSpin { to { transform: rotate(360deg); } }
 .unl-card { position: relative; width: min(92vw, 400px); display: grid; justify-items: center; gap: 8px; padding: 20px 18px 16px; text-align: center; background: linear-gradient(180deg, #2a1636, #100a22); border: 2px solid #ffd24a; border-radius: 6px 22px 6px 22px; box-shadow: 0 0 40px rgba(255,210,74,.35), inset 0 0 30px rgba(255,59,92,.12); animation: vsSlam .55s .1s cubic-bezier(.2,1.4,.3,1) both; }
@@ -3868,6 +3885,7 @@ const MONET = {
         await A.prepareRewardVideoAd({ adId: id, isTesting: MCFG.testAds });
         const h = await A.addListener('onRewardedVideoAdReward', () => { got = true; });
         adAudio(true); try { await A.showRewardVideoAd(); } finally { adAudio(false); } try { h.remove(); } catch (e) {}
+        track(got ? 'ad_reward_earned' : 'ad_reward_skipped');
         return got;
       } catch (e) { adAudio(false); return false; }
     })();
@@ -3928,7 +3946,7 @@ function renderAdRow(o) {
 }
 function maybeInterstitial() {
   if (iapOn('noads') || tutOn() || save.adRaces < 5) return;
-  save.adRaces = 0; persist(); MONET.interstitial();
+  save.adRaces = 0; persist(); track('ad_interstitial'); MONET.interstitial();
 }
 
 /* ---------- burnout physics (v249) ----------
@@ -4306,6 +4324,7 @@ function showGarage() {
   phase = 'garage'; coachOff(); GHOST = null; newRace(); setGas(false); goArmed = false; $('btnGo').classList.remove('on');
   $('garage').hidden = false; renderGarage(); $('slipSheet').hidden = true; setHint(''); if (wasPhase === 'done') maybeInterstitial();
   if (PEND_UNL) { const L = PEND_UNL; PEND_UNL = null; setTimeout(() => { if (!$('garage').hidden) unlockReveal(L); }, 500); }
+  else setTimeout(maybeLoginReward, 700);
 }
 function foul() {
   phase = 'foul'; phaseT = 0; if (tutOn()) coach('Tutorial', 'Red light', 'You let go before the green. Wait for the green next time.', ['btnGo']);
@@ -4465,6 +4484,39 @@ function dailyState() {
   if (d.d !== today) { if (d.last && d.last !== dayKey(1)) d.streak = 0; d.d = today; d.done = false; }
   return d;
 }
+/* ---- daily payout: a 7-day login calendar. One reward per calendar day; missing a day never resets progress.
+   Amounts scale with how far the player has come (adBonus), and a rewarded ad doubles the day's payout. ---- */
+if (!save.login || typeof save.login !== 'object') save.login = { last: '', n: 0 };
+const DLR_MULT = [1, 1.5, 2, 2.5, 3, 4, 7];
+const dlrAmount = i => Math.round(adBonus() * DLR_MULT[i] / 50) * 50;
+const dlrReady = () => save.login.last !== dayKey();
+function maybeLoginReward() {
+  if (!dlrReady() || tutOn() || $('garage').hidden || $('unl') || $('dlr') || LIVE) return;
+  const day = save.login.n % 7, el = document.createElement('div'); el.id = 'dlr';
+  let cells = '';
+  for (let i = 0; i < 7; i++) cells += '<div class="dlr-day' + (i < day ? ' got' : i === day ? ' now' : '') + (i === 6 ? ' big' : '') + '">Day ' + (i + 1) + '<i>' + (i < day ? '\u2713' : money(dlrAmount(i))) + '</i></div>';
+  const amt = dlrAmount(day);
+  el.innerHTML = '<div class="unl-rays"></div><div class="unl-card"><small>DAILY PAYOUT</small><b>' + (day === 6 ? 'Big Payday' : 'Day ' + (day + 1)) + '</b>' +
+    '<span>Come back every day. The payout grows all week, and day 7 is the big one. Missing a day never resets your progress.</span>' +
+    '<div class="dlr-grid">' + cells + '</div><div class="dlr-btns"><button type="button" id="dlrAd">Watch an ad: collect ' + money(amt * 2) + '</button>' +
+    '<button type="button" class="alt" id="dlrGet">Collect ' + money(amt) + '</button></div></div>';
+  document.body.appendChild(el);
+  try { sfxBuy(); } catch (e) {} vib([30, 40, 60]);
+  const claim = doubled => {
+    const pay = amt * (doubled ? 2 : 1);
+    save.cash += pay; save.login.last = dayKey(); save.login.n += 1; persist();
+    try { sfxCoin(); } catch (e) {} vib([40, 50, 90]);
+    track('login_reward', { day: day + 1, doubled: doubled ? 1 : 0, amount: pay });
+    if (!fxLow() && !FX_CALM) confetti();
+    el.classList.add('out'); setTimeout(() => { el.remove(); renderGarage(); }, 240);
+  };
+  $('dlrGet').onclick = () => claim(false);
+  $('dlrAd').onclick = async () => { const a = $('dlrAd'), g = $('dlrGet'); a.disabled = g.disabled = true; const ok = await MONET.rewarded(); if (ok) claim(true); else { a.disabled = g.disabled = false; } };
+}
+/* ---- player funnel analytics (Firebase Analytics). A no-op until the app is built with google-services.json. ---- */
+function track(name, params) {
+  try { const F = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.FirebaseAnalytics; if (F) F.logEvent({ name, params: params || {} }).catch(() => {}); } catch (e) {}
+}
 /* ---------- cinematic results: stamp slam, printing slip, prize count-up, confetti, haptics ---------- */
 function resultFx(o) {
   const sh = $('slipSheet'), box = sh.firstElementChild; let B = $('resBanner');
@@ -4510,7 +4562,7 @@ function confetti() {
 function endRace(wasFoul) {
   if (LIVE && !LIVE.ending) { liveEnd(wasFoul); return; }
   if (GHOST) { ghostEnd(wasFoul); return; }
-  syncWear(); burnUI(false); phase = 'done'; setGas(false); setHint(''); setTimeout(sfxShutdown, 900); if (tutOn() && !wasFoul) { save.seen.tut = 1; persist(); } coachOff(); coachKey = '';
+  syncWear(); burnUI(false); phase = 'done'; setGas(false); setHint(''); setTimeout(sfxShutdown, 900); if (tutOn() && !wasFoul) { save.seen.tut = 1; persist(); track('tutorial_complete'); } coachOff(); coachKey = '';
   const rv = RIVALS[save.rival], rvIdx = save.rival, mu = MU || { kind: 'even', off: 0 };
   let ltNext = -1, slipRes = null, wearTot = 0, wearAdd = 0, firstWin = false, win = false, margin = 0, prize = 0, newBest = false, unlockedNext = null, unlockList = [], pET = null, rivBest = false, starBonus = 0, starNew = [], dailyBonus = 0, gateNote = false, condBonus = 0, chDone = [], chBonus = 0, amBonus = 0, amNote = '', rupNote = '', bkR = null, oT = Infinity, oET = null, sxRes = null;
   if (wasFoul) { meRecord(true); h2hRecord(rvIdx, false); try { sxRes = sxAfterRace({ win: false, foul: true, street: rvIdx >= NREAL, pET: null, mph: null, rt: -1, margin: 0, grade: '' }); } catch (_) {} persist(); }
@@ -4613,6 +4665,8 @@ function endRace(wasFoul) {
   if (sxRes) sxRes.lines.forEach(l => { pay += '<span>' + esc(l[0]) + ' <em>' + esc(l[1]) + '</em></span>'; });
   $('pay').innerHTML = pay;
   if (!wasFoul) save.adRaces = (save.adRaces || 0) + 1;
+  track('race_finish', { result: wasFoul ? 'foul' : (player && player.blown) ? 'blown' : win ? 'win' : 'loss', rival: rvIdx, online: SG ? 1 : 0 });
+  if (firstWin) track('rival_beaten', { rival: rvIdx, rivals_beaten: Object.keys(save.wins).filter(k => save.wins[k]).length });
   renderAdRow({ prize: wasFoul ? 0 : prize, dead: !wasFoul && !!player.blown, eng: save.eng, gate: gateNote, rate: !wasFoul && firstWin && !save.seen.rated && Object.keys(save.wins).filter(k => save.wins[k]).length >= 2 });
   $('btnReplay').hidden = wasFoul || rec.length < 8;
   $('slipSheet').hidden = false; $('slipSheet').scrollTop = 0;
@@ -4687,7 +4741,7 @@ function renderStage() {
 }
 $('gCarBtn').onclick = e => { e.stopPropagation(); const inv = $('gInv'); inv.hidden = !inv.hidden; $('gCarBtn').setAttribute('aria-expanded', inv.hidden ? 'false' : 'true'); };
 $('garage').addEventListener('click', e => { const inv = $('gInv'); if (!inv.hidden && !e.target.closest('#gInv')) { inv.hidden = true; $('gCarBtn').setAttribute('aria-expanded', 'false'); } });
-$('gPlus').onclick = () => { if (DYNO.on) dynoStop(false); gTab = 'store'; applyGTab(); renderGarage(); $('garage').scrollTo(0, 0); };
+$('gPlus').onclick = () => { if (DYNO.on) dynoStop(false); track('store_open', { from: 'plus' }); gTab = 'store'; applyGTab(); renderGarage(); $('garage').scrollTo(0, 0); };
 const CH_T = [
   { id: 'win2', txt: 'Win 2 races', need: 2, ok: e => e.win },
   { id: 'win3', txt: 'Win 3 races', need: 3, ok: e => e.win },
@@ -8660,7 +8714,7 @@ function titleInit(go) {
   size(); window.addEventListener('resize', size); raf = requestAnimationFrame(draw);
   try { if (!needStarter) { const car = curCar(), cc = $('tCar'); cc.hidden = false; cc.dataset.nobg = '1'; const dr = () => drawCarThumb(cc, car, car.id === save.car ? pickBuild() : (save.cars[car.id] || pickBuild())); dr(); IMG_HOOK.title = () => { if (!done) dr(); }; } } catch (e) {}
   T.addEventListener('pointerdown', () => { try { audioStart(); } catch (e) {} }, { once: true });
-  const ver = $('tVer'), vt = setInterval(() => { if (done) { clearInterval(vt); return; } ver.textContent = 'v262 \u00b7 music: ' + (MUS.file ? (MUS.file.paused ? 'theme ready' : 'theme playing') : (MUS.bus ? 'synth' : 'tap to start')); }, 500);
+  const ver = $('tVer'), vt = setInterval(() => { if (done) { clearInterval(vt); return; } ver.textContent = 'v263 \u00b7 music: ' + (MUS.file ? (MUS.file.paused ? 'theme ready' : 'theme playing') : (MUS.bus ? 'synth' : 'tap to start')); }, 500);
   const play = $('tPlay'); play.textContent = needStarter ? 'New game' : 'Continue';
   if (!needStarter) { $('tBackup').hidden = false; $('tGear').hidden = false; $('tHelp').hidden = false; }
   const mus = $('tMusic'), msync = () => { mus.textContent = 'Music: ' + (save.music !== false ? 'on' : 'off'); };
