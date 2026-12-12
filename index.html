@@ -1460,6 +1460,8 @@ body.burning .dock .inner { grid-template-columns: 1.15fr .85fr 1.15fr; }
         <div class="seg"><button type="button" id="rateBtn">Rate it</button></div></div>
       <div class="setrow"><span>Support</span>
         <div class="seg"><button type="button" id="supBtn">Email us</button></div></div>
+      <div class="setrow" id="privRow" hidden><span>Ad privacy</span>
+        <div class="seg"><button type="button" id="privBtn">Privacy choices</button></div></div>
       </div></details>
     <button class="cta alt" id="btnLab" type="button" data-gt="career">Audio test lab</button>
     <button class="cta alt" id="btnReset" type="button" data-gt="career">Restart career</button>
@@ -3857,9 +3859,26 @@ const MONET = {
   plat: (window.Capacitor && Capacitor.getPlatform && Capacitor.getPlatform()) || 'web',
   get demo() { return !this.native || !(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AdMob); },
   prices: {},
+  /* GDPR / UK consent (Google UMP through the AdMob plugin). Players in regions that need it see the consent
+     message published in AdMob > Privacy & messaging; everyone else sees nothing. Ads still load either way. */
+  privacyChoices: false,
+  async consent(A) {
+    try {
+      const ci = await A.requestConsentInfo();
+      if (ci && ci.isConsentFormAvailable && ci.status === 'REQUIRED') { try { await A.showConsentForm(); } catch (e) {} }
+      const after = await A.requestConsentInfo().catch(() => ci);
+      const st = (after && after.status) || (ci && ci.status);
+      this.privacyChoices = !!(after && (after.privacyOptionsRequirementStatus === 'REQUIRED' || after.isPrivacyOptionsRequired)) || st === 'OBTAINED' || st === 'REQUIRED';
+      track('consent_status', { status: String(st || 'UNKNOWN') });
+    } catch (e) {}
+    try { const row = $('privRow'); if (row) row.hidden = !(this.privacyChoices && (A.showPrivacyOptionsForm || A.showConsentForm)); } catch (e) {}
+  },
+  async privacyForm() {
+    try { const A = Capacitor.Plugins.AdMob; if (!A) return; if (A.showPrivacyOptionsForm) await A.showPrivacyOptionsForm(); else await A.showConsentForm(); } catch (e) {}
+  },
   async init() {
     if (!this.native) return;
-    try { const A = Capacitor.Plugins.AdMob; if (A) await A.initialize({ initializeForTesting: MCFG.testAds }); } catch (e) {}
+    try { const A = Capacitor.Plugins.AdMob; if (A) { await A.initialize({ initializeForTesting: MCFG.testAds }); await this.consent(A); } } catch (e) {}
     try {
       const P = window.CdvPurchase; if (!P) return;
       const { store, ProductType, Platform } = P, pf = this.plat === 'ios' ? Platform.APPLE_APPSTORE : Platform.GOOGLE_PLAY;
@@ -6465,6 +6484,7 @@ function openHelp() {
 }
 $('hlpOpen').onclick = openHelp;
 $('rateBtn').onclick = rateApp;
+$('privBtn').onclick = () => MONET.privacyForm();
 $('supBtn').onclick = () => { let v = ''; try { v = $('tVer').textContent.split(' ')[0]; } catch (e) {} openExt('mailto:' + SUPPORT_MAIL + '?subject=' + encodeURIComponent('Strip Night support' + (v ? ' (' + v + ')' : ''))); };
 $('btnSettings').onclick = () => { audioStart(); openSettings(); };
 $('gGear').onclick = () => { openSettings(); };
