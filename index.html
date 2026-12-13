@@ -801,23 +801,25 @@ body, #app { background:#08080e; }
 #dlr { position: fixed; inset: 0; z-index: 93; display: grid; place-items: center; background: rgba(4,3,16,.9); animation: fadeUp .3s both; transition: opacity .24s; }
 #dlr.out { opacity: 0; }
 #dlr .unl-card { width: min(94vw, 520px); }
-.dlr-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; width: 100%; margin: 6px 0 4px; }
+.dlr-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; width: 100%; margin: 6px 0 4px; }
 .dlr-day { display: grid; justify-items: center; gap: 2px; padding: 8px 2px 7px; border-radius: 6px; border: 1px solid rgba(203,191,216,.25); background: rgba(16,10,34,.7); font: 700 11px var(--f-body); color: #8f84a3; }
-.dlr-day i { font: italic 900 15px var(--f-display); font-style: normal; color: #cbbfd8; }
+#dlr .dlr-day i { margin: 0; letter-spacing: 0; white-space: nowrap; font: italic 900 15px var(--f-display); font-style: normal; color: #cbbfd8; }
 .dlr-day.got { border-color: rgba(74,255,170,.45); color: #4affaa; }
-.dlr-day.got i { color: #4affaa; }
+#dlr .dlr-day.got i { color: #4affaa; }
 .dlr-day.now { border: 2px solid #ffd24a; background: linear-gradient(180deg, rgba(255,210,74,.22), rgba(255,59,92,.12)); color: #ffd24a; box-shadow: 0 0 18px rgba(255,210,74,.45); animation: dlrPulse 1.2s ease-in-out infinite alternate; }
-.dlr-day.now i { color: #fff; }
-.dlr-day.big i { color: #ff8ad8; }
+#dlr .dlr-day.now i { color: #fff; }
+#dlr .dlr-day.big i { color: #ff8ad8; }
 @keyframes dlrPulse { to { box-shadow: 0 0 28px rgba(255,210,74,.75); } }
 /* holiday event */
 .hol-snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 #dlr .hol-snow { position: fixed; }
 #dlr.hol .unl-card { border-color: #ff4b5c; background: linear-gradient(180deg, #3a0f1e, #0f1a14); box-shadow: 0 0 0 2px rgba(56,224,123,.35), 0 0 34px rgba(255,75,92,.35); z-index: 2; }
 #dlr.hol .unl-card small { color: #7dffb0; }
-.hol-gift { display: grid; grid-template-columns: 112px 1fr; gap: 10px; align-items: center; width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px dashed #ffd24a; background: rgba(255,210,74,.08); text-align: left; }
+.hol-gift { box-sizing: border-box; min-width: 0; max-width: 100%; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px dashed #ffd24a; background: rgba(255,210,74,.08); text-align: left; }
 .hol-gift img { width: 112px; image-rendering: pixelated; filter: drop-shadow(0 0 8px rgba(255,210,74,.5)); }
-.hol-gift em { font: 600 12px/1.35 var(--f-body); font-style: normal; color: #f3e9ff; } .hol-gift em b { font: inherit; font-weight: 800; color: #ffd24a; text-shadow: none; letter-spacing: 0; text-transform: none; }
+#dlr .hol-gift em { min-width: 0; white-space: normal; overflow-wrap: break-word; letter-spacing: 0; font: 600 12px/1.35 var(--f-body); font-style: normal; color: #f3e9ff; }
+#dlr .unl-card > * { max-width: 100%; min-width: 0; }
+@media (orientation: landscape) and (max-height: 600px) { .hol-gift { grid-template-columns: 84px minmax(0, 1fr); padding: 5px 8px; } .hol-gift img { width: 84px; } #dlr .unl-card span { font-size: 12px; line-height: 1.3; } } .hol-gift em b { font: inherit; font-weight: 800; color: #ffd24a; text-shadow: none; letter-spacing: 0; text-transform: none; }
 #title.hol .tbox { position: relative; z-index: 2; }
 #title.hol .tsub { color: #7dffb0; }
 .rival.holr { border: 2px dashed #ff4b5c; background: linear-gradient(135deg, rgba(255,75,92,.16), rgba(56,224,123,.12)); }
@@ -4531,17 +4533,19 @@ function dailyState() {
    Amounts scale with how far the player has come (adBonus), and a rewarded ad doubles the day's payout. ---- */
 if (!save.login || typeof save.login !== 'object') save.login = { last: '', n: 0 };
 const DLR_MULT = [1, 1.5, 2, 2.5, 3, 4, 7];
+/* day tiles are narrow: big payouts show as $150K / $1.2M */
+const dlrShort = n => n >= 1e6 ? '$' + (Math.round(n / 1e5) / 10) + 'M' : n >= 1e5 ? '$' + Math.round(n / 1e3) + 'K' : money(n);
 const dlrAmount = i => Math.round(adBonus() * DLR_MULT[i] * (holOn() ? 2 : 1) / 50) * 50;
 const dlrReady = () => save.login.last !== dayKey();
 function maybeLoginReward() {
   if (!dlrReady() || tutOn() || $('garage').hidden || $('unl') || $('dlr') || LIVE) return;
   const day = save.login.n % 7, el = document.createElement('div'); el.id = 'dlr';
   let cells = '';
-  for (let i = 0; i < 7; i++) cells += '<div class="dlr-day' + (i < day ? ' got' : i === day ? ' now' : '') + (i === 6 ? ' big' : '') + '">Day ' + (i + 1) + '<i>' + (i < day ? '\u2713' : money(dlrAmount(i))) + '</i></div>';
+  for (let i = 0; i < 7; i++) cells += '<div class="dlr-day' + (i < day ? ' got' : i === day ? ' now' : '') + (i === 6 ? ' big' : '') + '">Day ' + (i + 1) + '<i>' + (i < day ? '\u2713' : dlrShort(dlrAmount(i))) + '</i></div>';
   const amt = dlrAmount(day), hol = holOn(), gift = hol ? holNextGift() : null;
   if (hol) el.classList.add('hol');
   el.innerHTML = '<div class="unl-rays"></div><div class="unl-card"><small>' + (hol ? 'HOLIDAY PAYOUT \u00b7 2\u00d7 CASH' : 'DAILY PAYOUT') + '</small><b>' + (day === 6 ? 'Big Payday' : 'Day ' + (day + 1)) + '</b>' +
-    '<span>' + (hol ? 'Every payout is doubled until New Year\u2019s Day. ' : '') + 'Come back every day. The payout grows all week, and day 7 is the big one. Missing a day never resets your progress.</span>' +
+    '<span>' + (hol ? 'Every payout is doubled until New Year\u2019s Day, and day 7 is the big one. Missing a day never resets your progress.' : 'Come back every day. The payout grows all week, and day 7 is the big one. Missing a day never resets your progress.') + '</span>' +
     (gift ? '<div class="hol-gift"><img alt="" id="holGiftIm" src="' + livThumb(gift.img, u => { const x = $('holGiftIm'); if (x) x.src = u; }) + '"><em>\ud83c\udf81 Today\u2019s gift: <b>' + gift.name + '</b> livery for the Rampage Demon. Yours to keep.</em></div>' : '') +
     '<div class="dlr-grid">' + cells + '</div><div class="dlr-btns"><button type="button" id="dlrAd">Watch an ad: collect ' + money(amt * 2) + '</button>' +
     '<button type="button" class="alt" id="dlrGet">Collect ' + money(amt) + '</button></div></div>';
