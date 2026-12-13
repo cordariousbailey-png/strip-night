@@ -6498,13 +6498,12 @@ function garageScene(c, W, H, t) {
   const bh = Math.max(7, H / 22), bw = bh * 2.4;
   for (let y = 0, r = 0; y < fy; y += bh, r++) for (let x = -(r % 2) * bw / 2; x < W; x += bw) { c.fillStyle = 'rgba(' + (60 + rnd() * 40 | 0) + ',' + (28 + rnd() * 16 | 0) + ',' + (52 + rnd() * 30 | 0) + ',.34)'; c.fillRect(x + 1, y + 1, bw - 2, bh - 2); }
   const wx = W * 0.64, ww = W * 0.3, wy = H * 0.1, wh = fy * 0.55 - wy * 0.2;
-  g = c.createLinearGradient(0, wy, 0, wy + wh); g.addColorStop(0, '#2a1a5e'); g.addColorStop(1, '#0e1a4a'); c.fillStyle = g; c.fillRect(wx, wy, ww, wh);
+  const WX = garageWx();
+  g = c.createLinearGradient(0, wy, 0, wy + wh); g.addColorStop(0, WX.sky[0]); g.addColorStop(1, WX.sky[1]); c.fillStyle = g; c.fillRect(wx, wy, ww, wh);
+  wxBehind(c, WX, wx, wy, ww, wh, t);
   for (let i = 0; i < 9; i++) { const bx = wx + (i / 9) * ww, bwid = ww / 9 - 2, bhh = wh * (0.25 + rnd() * 0.5); c.fillStyle = '#0a0a26'; c.fillRect(bx, wy + wh - bhh, bwid, bhh); for (let k = 0; k < 6; k++) if (rnd() > 0.45) { c.fillStyle = rnd() > 0.5 ? '#ff4fd8' : '#35d6ff'; c.fillRect(bx + 2 + rnd() * (bwid - 5), wy + wh - bhh + 3 + rnd() * (bhh - 8), 2, 2); } }
   c.strokeStyle = '#06061a'; c.lineWidth = 3; c.strokeRect(wx, wy, ww, wh);
-  if (t) { /* rain running down the window */
-    c.save(); c.beginPath(); c.rect(wx, wy, ww, wh); c.clip(); c.strokeStyle = 'rgba(160,200,255,.38)'; c.lineWidth = 1; c.beginPath();
-    for (let i = 0; i < 22; i++) { const rx = wx + ((i * 47.3) % ww), ry = wy + ((i * 29.1 + t * 0.28 * (0.7 + (i % 5) * 0.12)) % (wh + 12)) - 6; c.moveTo(rx, ry); c.lineTo(rx - 2, ry + 9); }
-    c.stroke(); c.restore(); }
+  wxFront(c, WX, wx, wy, ww, wh, t);
   const fl = t ? ((Math.sin(t / 83) + Math.sin(t / 31)) > 1.75 ? 0.35 : 1) : 1, pu = t ? 0.8 + 0.2 * Math.sin(t / 650) : 1;
   c.save(); c.shadowColor = '#ff2f6d'; c.shadowBlur = 14; c.fillStyle = '#ff9ab8'; c.globalAlpha = fl;
   c.fillRect(W * 0.07, H * 0.1, W * 0.3, 3); c.globalAlpha = pu; c.fillRect(W * 0.42, H * 0.14, W * 0.18, 3); c.restore();
@@ -6512,7 +6511,52 @@ function garageScene(c, W, H, t) {
   c.fillStyle = 'rgba(255,60,110,.55)'; c.fillRect(0, fy, W, 1.5);
   g = c.createRadialGradient(W / 2, fy, 2, W / 2, fy, W * 0.4); g.addColorStop(0, 'rgba(255,60,110,.28)'); g.addColorStop(1, 'rgba(255,60,110,0)'); c.fillStyle = g; c.fillRect(0, fy, W, H - fy);
 }
-/* garage ambience: neon flicker and window rain redraw the stage about 10 times a second */
+/* ---- window weather: the garage window shows tonight's race conditions (rolled ahead of the race), and snow during the holidays ----
+   clear: stars and a moon · cool: drizzle and low mist · hot: warm haze and heat shimmer · tail/headwind: a windy storm with lightning, blowing the way the wind runs · before any roll: the classic rain */
+function garageWx() {
+  if (condStale && typeof rollCond === 'function') { COND = rollCond(); condStale = false; }
+  const id = (COND || NEUTRAL_COND).id, snow = holOn() && id !== 'hot';
+  const W0 = { sky: ['#2a1a5e', '#0e1a4a'], rain: 22, slant: -2, snow: 0, stars: 0, mist: 0, haze: 0, bolt: 0, id };
+  if (id === 'clear') Object.assign(W0, { sky: ['#1a1450', '#101a48'], rain: 0, stars: 1, moon: 1 });
+  else if (id === 'cool') Object.assign(W0, { sky: ['#1e2456', '#14244e'], rain: 12, slant: -1, mist: 1 });
+  else if (id === 'hot') Object.assign(W0, { sky: ['#3a1a52', '#2a1236'], rain: 0, haze: 1, stars: 0.5 });
+  else if (id === 'tail' || id === 'head') Object.assign(W0, { sky: ['#1a1642', '#0c1438'], rain: 40, slant: id === 'tail' ? 9 : -9, bolt: 1 });
+  if (snow) Object.assign(W0, { snow: W0.rain ? Math.max(26, W0.rain) : 18, rain: 0, sky: id === 'clear' ? W0.sky : ['#262a5e', '#18224e'] });
+  return W0;
+}
+function wxBehind(c, X, wx, wy, ww, wh, t) {
+  c.save(); c.beginPath(); c.rect(wx, wy, ww, wh); c.clip();
+  if (X.stars) { for (let i = 0; i < 18; i++) { const sx = wx + ((i * 61.7) % ww), sy = wy + ((i * 23.3) % (wh * 0.5)), tw = t ? 0.45 + 0.55 * Math.abs(Math.sin(t / 700 + i * 1.7)) : 0.8;
+    c.fillStyle = 'rgba(255,255,255,' + (0.7 * tw * X.stars).toFixed(2) + ')'; c.fillRect(sx, sy, 1.4, 1.4); } }
+  if (X.moon) { const mx = wx + ww * 0.78, my = wy + wh * 0.2, mr = Math.max(4, ww * 0.06);
+    const g = c.createRadialGradient(mx, my, mr * 0.5, mx, my, mr * 3); g.addColorStop(0, 'rgba(255,240,210,.35)'); g.addColorStop(1, 'rgba(255,240,210,0)'); c.fillStyle = g; c.fillRect(mx - mr * 3, my - mr * 3, mr * 6, mr * 6);
+    c.fillStyle = '#fff1d2'; c.beginPath(); c.arc(mx, my, mr, 0, 7); c.fill(); c.fillStyle = 'rgba(200,180,150,.35)'; c.beginPath(); c.arc(mx - mr * 0.3, my + mr * 0.2, mr * 0.25, 0, 7); c.fill(); }
+  c.restore();
+}
+function wxFront(c, X, wx, wy, ww, wh, t) {
+  c.save(); c.beginPath(); c.rect(wx, wy, ww, wh); c.clip();
+  if (X.bolt && t) { const p = (t / 1000) % 9; if (p < 0.12 || (p > 0.22 && p < 0.3)) { c.fillStyle = 'rgba(200,215,255,' + (p < 0.12 ? .45 : .25) + ')'; c.fillRect(wx, wy, ww, wh); } }
+  if (X.rain && t) { /* rain streaks; the wind slants them */
+    c.strokeStyle = X.bolt ? 'rgba(170,205,255,.45)' : 'rgba(160,200,255,.38)'; c.lineWidth = 1; c.beginPath();
+    const len = X.bolt ? 12 : 9, sp = X.bolt ? 0.42 : 0.28;
+    for (let i = 0; i < X.rain; i++) { const fall = (i * 29.1 + t * sp * (0.7 + (i % 5) * 0.12)) % (wh + 14), rx = wx + (((i * 47.3) + fall * X.slant / len) % ww + ww) % ww, ry = wy + fall - 7; c.moveTo(rx, ry); c.lineTo(rx + X.slant, ry + len); }
+    c.stroke(); }
+  if (X.snow) { /* snowflakes drifting down, swaying */
+    c.fillStyle = 'rgba(255,255,255,.85)';
+    for (let i = 0; i < X.snow; i++) { const sp = 0.018 + (i % 4) * 0.006, fy = ((i * 37.9 + (t || 0) * sp) % (wh + 6)) - 3, fx = wx + ((i * 53.1 + Math.sin(((t || 0) / 900) + i) * 6) % ww + ww) % ww, r = 0.8 + (i % 3) * 0.5;
+      c.beginPath(); c.arc(fx, wy + fy, r, 0, 7); c.fill(); }
+    c.fillStyle = 'rgba(240,245,255,.7)'; c.fillRect(wx, wy + wh - 3, ww, 3); /* a little snow on the sill */ }
+  if (X.mist) { for (let k = 0; k < 2; k++) { const off = ((t || 0) / 60 + k * ww * 0.5) % (ww * 1.6) - ww * 0.3, g = c.createRadialGradient(wx + off, wy + wh * 0.85, 2, wx + off, wy + wh * 0.85, ww * 0.55);
+    g.addColorStop(0, 'rgba(190,200,235,.28)'); g.addColorStop(1, 'rgba(190,200,235,0)'); c.fillStyle = g; c.fillRect(wx, wy, ww, wh); } }
+  if (X.haze) { /* warm haze in front of the skyline, so the gaps between buildings don't glow */ const g = c.createLinearGradient(0, wy + wh * 0.4, 0, wy + wh); g.addColorStop(0, 'rgba(255,120,60,0)'); g.addColorStop(1, 'rgba(255,110,60,.22)'); c.fillStyle = g; c.fillRect(wx, wy, ww, wh); }
+  if (X.haze && t) { /* heat shimmer: faint wavy lines rising off the city */
+    c.strokeStyle = 'rgba(255,170,120,.16)'; c.lineWidth = 1;
+    for (let k = 0; k < 5; k++) { const y0 = wy + wh * (0.55 + k * 0.09); c.beginPath(); c.moveTo(wx, y0 + Math.sin(t / 260 + k) * 1.4);
+      for (let px = 3; px <= ww; px += 3) c.lineTo(wx + px, y0 + Math.sin(px / 7 + t / 260 + k) * 1.4);
+      c.stroke(); } }
+  c.restore();
+}
+/* garage ambience: neon flicker and window weather redraw the stage about 10 times a second */
 const GANIM = { on: false, id: 0 };
 function garageAnimTick() {
   const ok = phase === 'garage' && !$('garage').hidden && !document.hidden && !fxLow() && !FX_CALM && !DYNO.on;
