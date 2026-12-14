@@ -95,6 +95,18 @@ button:disabled { cursor: default; }
 #storeSec .demo { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background: rgba(255,210,74,.12); color: #ffd24a; font: 600 12px var(--f-body); }
 .sw.lock { position: relative; opacity: .55; } .sw.lock::after { content: "\1F512"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; }
 .adrow { display: grid; gap: 8px; padding: 0 16px; margin-top: 8px; } .adrow button { height: 46px; border-radius: 10px; border: 1px solid #5b6fe0; background: linear-gradient(180deg, #243a9a, #0d1650); color: var(--paper); font: 800 15px var(--f-body); } .adrow button:disabled { opacity: .5; }
+/* rewarded offers: a gold button with a play icon that stands out above Race again */
+#adRow { display: flex; flex-direction: column; gap: 8px; }
+#adRow button.rw { display: flex; align-items: center; gap: 10px; min-height: 48px !important; padding: 6px 14px !important; border: 0; border-radius: 12px !important;
+  font: 800 15px/1.1 var(--f-body); letter-spacing: .02em; text-align: left; color: #241500;
+  background: linear-gradient(180deg, #ffe08a, #f6a821); box-shadow: 0 0 20px rgba(255, 186, 56, .45), inset 0 -3px 0 rgba(0, 0, 0, .18); animation: rwPulse 1.8s ease-in-out infinite; }
+#adRow button.rw .pl { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #241500; color: #ffd36b; font-style: normal; font-size: 13px; }
+#adRow button.rw span { flex: 1; }
+#adRow button.rw small { flex: none; font: 700 10px var(--f-body); letter-spacing: .12em; padding: 3px 6px; border-radius: 6px; background: rgba(36, 21, 0, .16); }
+#adRow button.rw.wait { animation: none; filter: saturate(.6); }
+#adRow button.rw:disabled { animation: none; }
+#adRow button.rw.done, #adRow button.rw.done:disabled { color: #8dffb4; background: #15301f; box-shadow: none; justify-content: center; opacity: 1; }
+@keyframes rwPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
 #monetBox { text-align: center; padding: 28px 20px; } #monetBox h2 { margin: 0 0 8px; } #monetBox p { color: var(--muted); } #monetBox .big { font: 900 44px var(--f-display); color: #ffd24a; margin: 8px 0; } #monetBox button { margin: 6px; }
 #hint { grid-column: 1 / -1; margin: 0; min-height: 18px; font: 500 12.5px/1.3 var(--f-mono); color: var(--muted); text-align: center; }
 .pad {
@@ -3904,7 +3916,7 @@ const MONET = {
   },
   async init() {
     if (!this.native) return;
-    try { const A = Capacitor.Plugins.AdMob; if (A) { await A.initialize({ initializeForTesting: MCFG.testAds }); await this.consent(A); } } catch (e) {}
+    try { const A = Capacitor.Plugins.AdMob; if (A) { await A.initialize({ initializeForTesting: MCFG.testAds }); await this.consent(A); this.preloadRewarded(); } } catch (e) {}
     try {
       const P = window.CdvPurchase; if (!P) return;
       const { store, ProductType, Platform } = P, pf = this.plat === 'ios' ? Platform.APPLE_APPSTORE : Platform.GOOGLE_PLAY;
@@ -3923,16 +3935,30 @@ const MONET = {
   },
   panel(html, onReady) { const o = $('monetOv'), b = $('monetBox'); b.innerHTML = html; o.hidden = false; if (onReady) onReady(b); return () => { o.hidden = true; b.innerHTML = ''; }; },
   /* a rewarded ad: resolves true when the player earned the reward */
+  /* load the next rewarded ad in the background, so a tap on an offer plays it at once */
+  _rw: null,
+  preloadRewarded() {
+    if (this.demo || this._rw) return this._rw;
+    const A = window.Capacitor && Capacitor.Plugins.AdMob; if (!A) return null;
+    const id = MCFG.ads[this.plat === 'ios' ? 'ios' : 'android'].rewarded;
+    this._rw = A.prepareRewardVideoAd({ adId: id, isTesting: MCFG.testAds }).then(() => true, () => {
+      this._rw = null; track('ad_reward_no_fill'); setTimeout(() => this.preloadRewarded(), 30000); return false;
+    });
+    return this._rw;
+  },
   rewarded() {
     if (!this.demo) return (async () => {
+      const A = window.Capacitor && Capacitor.Plugins.AdMob; if (!A) return false;
+      const ready = await Promise.race([this.preloadRewarded() || Promise.resolve(false), new Promise(r => setTimeout(() => r(false), 8000))]);
+      if (!ready) return null;
+      this._rw = null; let got = false;
       try {
-        const A = Capacitor.Plugins.AdMob, id = MCFG.ads[this.plat === 'ios' ? 'ios' : 'android'].rewarded; let got = false;
-        await A.prepareRewardVideoAd({ adId: id, isTesting: MCFG.testAds });
         const h = await A.addListener('onRewardedVideoAdReward', () => { got = true; });
         adAudio(true); try { await A.showRewardVideoAd(); } finally { adAudio(false); } try { h.remove(); } catch (e) {}
-        track(got ? 'ad_reward_earned' : 'ad_reward_skipped');
-        return got;
-      } catch (e) { adAudio(false); return false; }
+      } catch (e) { adAudio(false); }
+      track(got ? 'ad_reward_earned' : 'ad_reward_skipped');
+      setTimeout(() => this.preloadRewarded(), 1000);
+      return got;
     })();
     return new Promise(res => {
       let n = 3; const close = this.panel('<h2>Ad (demo)</h2><p>A real video ad would play here.</p><div class="big" id="adN">3</div><p>Reward unlocks when it ends.</p><button class="cta alt" id="adX" type="button">Cancel</button>', b => {
@@ -3982,12 +4008,24 @@ function renderStore() {
 /* rewarded buttons on the result slip, and a pop-up ad every few finished races */
 function renderAdRow(o) {
   const R = $('adRow'); R.textContent = '';
-  const add = (label, fn) => { const b = mk('button', null, label); b.type = 'button'; b.onclick = async () => { b.disabled = true; const ok = await MONET.rewarded(); if (ok) fn(b); else b.disabled = false; }; R.appendChild(b); };
+  const add = (label, fn, kind) => {
+    const b = mk('button', 'rw'); b.type = 'button';
+    const set = t => { b.innerHTML = '<i class="pl">\u25B6</i><span>' + esc(t) + '</span><small>AD</small>'; };
+    set(label);
+    b.onclick = async () => {
+      b.disabled = true; b.classList.add('wait'); set('Loading ad\u2026'); track('ad_offer_tap', { kind });
+      const ok = await MONET.rewarded(); b.classList.remove('wait');
+      if (ok) { b.classList.add('done'); b.innerHTML = '<span></span>'; fn(b); return; }
+      set(ok === null ? 'No ad right now. Tap to try again' : label); b.disabled = false;
+    };
+    R.appendChild(b);
+  };
   if (o.gate) { const b = mk('button', null, 'Unlock the full game (' + MONET.price('full') + ')'); b.type = 'button'; b.onclick = () => { $('slipSheet').hidden = true; showGarage(); gTab = 'store'; applyGTab(); renderGarage(); }; R.appendChild(b); }
-  if (o.prize > 0) add('Watch an ad: double the prize (+' + money(o.prize) + ')', b => { save.cash += o.prize; persist(); $('cash').textContent = money(save.cash); b.textContent = 'Prize doubled'; b.disabled = true; sfxCoin(); });
-  if (!o.dead && (save.wear[o.eng] || 0) > 0.3) add('Watch an ad: free engine service (' + Math.round(save.wear[o.eng] * 100) + '% wear)', b => { delete save.wear[o.eng]; persist(); b.textContent = 'Engine serviced'; b.disabled = true; sfxCoin(); });
+  if (o.loss > 0) add('Bounce back: +' + money(o.loss), b => { save.cash += o.loss; persist(); $('cash').textContent = money(save.cash); b.textContent = 'Bounce-back cash added'; b.disabled = true; sfxCoin(); }, 'bounce');
+  else if (o.prize > 0) add('Double it: +' + money(o.prize), b => { save.cash += o.prize; persist(); $('cash').textContent = money(save.cash); b.textContent = 'Prize doubled'; b.disabled = true; sfxCoin(); }, 'double');
+  if (!o.dead && (save.wear[o.eng] || 0) > 0.3) add('Free engine service (' + Math.round(save.wear[o.eng] * 100) + '% wear)', b => { delete save.wear[o.eng]; persist(); b.textContent = 'Engine serviced'; b.disabled = true; sfxCoin(); });
   if (o.rate) { const b = mk('button', null, 'Enjoying Strip Night? Rate it on Google Play'); b.type = 'button'; b.onclick = () => { rateApp(); b.textContent = 'Thanks for rating!'; b.disabled = true; }; R.appendChild(b); }
-  if (o.dead) add('Watch an ad: free engine rebuild', b => { delete save.dmg[o.eng]; delete save.wear[o.eng]; persist(); b.textContent = 'Engine rebuilt'; b.disabled = true; sfxCoin(); });
+  if (o.dead) add('Free engine rebuild', b => { delete save.dmg[o.eng]; delete save.wear[o.eng]; persist(); b.textContent = 'Engine rebuilt'; b.disabled = true; sfxCoin(); });
 }
 function maybeInterstitial() {
   if (iapOn('noads') || tutOn() || save.adRaces < 5) return;
@@ -4786,7 +4824,7 @@ function endRace(wasFoul) {
   if (!wasFoul) save.adRaces = (save.adRaces || 0) + 1;
   track('race_finish', { result: wasFoul ? 'foul' : (player && player.blown) ? 'blown' : win ? 'win' : 'loss', rival: rvIdx, online: SG ? 1 : 0 });
   if (firstWin) track('rival_beaten', { rival: rvIdx, rivals_beaten: Object.keys(save.wins).filter(k => save.wins[k]).length });
-  renderAdRow({ prize: wasFoul ? 0 : prize, dead: !wasFoul && !!player.blown, eng: save.eng, gate: gateNote, rate: !wasFoul && firstWin && !save.seen.rated && Object.keys(save.wins).filter(k => save.wins[k]).length >= 2 });
+  renderAdRow({ prize: wasFoul ? 0 : prize, loss: !wasFoul && !win && !player.blown ? Math.max(prize, Math.round(rv.prize * 0.25 / 5) * 5) : 0, dead: !wasFoul && !!player.blown, eng: save.eng, gate: gateNote, rate: !wasFoul && firstWin && !save.seen.rated && Object.keys(save.wins).filter(k => save.wins[k]).length >= 2 });
   $('btnReplay').hidden = wasFoul || rec.length < 8;
   $('slipSheet').hidden = false; $('slipSheet').scrollTop = 0;
   try { olAfterRace(wasFoul); } catch (_) {}
