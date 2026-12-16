@@ -29,11 +29,12 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          npm install
+          # retry once: a dependency's binary download from GitHub sometimes times out
+          npm install || { echo "npm install failed, retrying in 15 s"; sleep 15; npm install; }
           # Firebase Analytics is added only when the GOOGLE_SERVICES_JSON secret exists:
           # the plugin crashes the app on launch without that file.
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            npm install --no-save @capacitor-firebase/analytics@^6.3.1 firebase@^10.14.1
+            npm install --no-save @capacitor-firebase/analytics@^6.3.1 firebase@^10.14.1 || { sleep 15; npm install --no-save @capacitor-firebase/analytics@^6.3.1 firebase@^10.14.1; }
           fi
           npx cap add android
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
