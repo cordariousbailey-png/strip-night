@@ -3916,7 +3916,7 @@ const MONET = {
   },
   async init() {
     if (!this.native) return;
-    try { const A = Capacitor.Plugins.AdMob; if (A) { await A.initialize({ initializeForTesting: MCFG.testAds }); await this.consent(A); this.preloadRewarded(); } } catch (e) {}
+    try { const A = Capacitor.Plugins.AdMob; if (A) { await A.initialize({ initializeForTesting: MCFG.testAds }); await this.consent(A); this.preloadRewarded(); this.preloadInter(); } } catch (e) {}
     try {
       const P = window.CdvPurchase; if (!P) return;
       const { store, ProductType, Platform } = P, pf = this.plat === 'ios' ? Platform.APPLE_APPSTORE : Platform.GOOGLE_PLAY;
@@ -3967,8 +3967,29 @@ const MONET = {
       const t = setInterval(() => { n--; const e = $('adN'); if (e) e.textContent = n; if (n <= 0) { clearInterval(t); close(); res(true); } }, 1000);
     });
   },
+  /* interstitial: loaded ahead of time so it shows the moment a race ends, and reloaded after each one */
+  _it: null,
+  preloadInter() {
+    if (this.demo || this._it || iapOn('noads')) return this._it;
+    const A = window.Capacitor && Capacitor.Plugins.AdMob; if (!A) return null;
+    const id = MCFG.ads[this.plat === 'ios' ? 'ios' : 'android'].inter;
+    this._it = A.prepareInterstitial({ adId: id, isTesting: MCFG.testAds }).then(() => true, () => {
+      this._it = null; track('ad_inter_no_fill'); setTimeout(() => this.preloadInter(), 30000); return false;
+    });
+    return this._it;
+  },
   interstitial() {
-    if (!this.demo) return (async () => { try { const A = Capacitor.Plugins.AdMob; await A.prepareInterstitial({ adId: MCFG.ads[this.plat === 'ios' ? 'ios' : 'android'].inter, isTesting: MCFG.testAds }); adAudio(true); try { await A.showInterstitial(); } finally { adAudio(false); } } catch (e) { adAudio(false); } })();
+    if (!this.demo) return (async () => {
+      const A = window.Capacitor && Capacitor.Plugins.AdMob; if (!A) return;
+      const ready = await Promise.race([this.preloadInter() || Promise.resolve(false), new Promise(r => setTimeout(() => r(false), 3000))]);
+      if (!ready) { track('ad_inter_not_ready'); return; }
+      this._it = null; const hs = []; let done; const fin = new Promise(r => { done = r; });
+      try { hs.push(await A.addListener('interstitialAdDismissed', () => done())); hs.push(await A.addListener('interstitialAdFailedToShow', () => done())); } catch (e) {}
+      adAudio(true);
+      try { await A.showInterstitial(); track('ad_inter_shown'); if (hs.length) await Promise.race([fin, new Promise(r => setTimeout(r, 45000))]); }
+      catch (e) { track('ad_inter_show_fail'); }
+      finally { adAudio(false); hs.forEach(h => { try { h.remove(); } catch (e) {} }); setTimeout(() => this.preloadInter(), 1000); }
+    })();
     return new Promise(res => {
       let n = 2; const close = this.panel('<h2>Ad (demo)</h2><p>A pop-up ad would show here between races. Remove ads in the Store.</p><button class="cta alt" id="adC" type="button" disabled>Close in 2</button>', b => {});
       const t = setInterval(() => { n--; const e = $('adC'); if (e) { e.textContent = n > 0 ? 'Close in ' + n : 'Close'; if (n <= 0) { e.disabled = false; e.onclick = () => { clearInterval(t); close(); res(); }; } } if (n < -30) { clearInterval(t); close(); res(); } }, 1000);
@@ -4029,7 +4050,7 @@ function renderAdRow(o) {
 }
 function maybeInterstitial() {
   if (iapOn('noads') || tutOn() || save.adRaces < 5) return;
-  save.adRaces = 0; persist(); track('ad_interstitial'); MONET.interstitial();
+  save.adRaces = 0; persist(); track('ad_interstitial'); return MONET.interstitial();
 }
 
 /* ---------- burnout physics (v249) ----------
@@ -6655,7 +6676,17 @@ $('btnStage').onclick = startRace;
 { const btn = $('btnStage'), st = $('gStage'), sheet = btn.parentNode, bar = $('gbar'), mq = window.matchMedia('(orientation: landscape) and (max-height: 600px)');
   const place = () => { if (mq.matches) { if (btn.parentNode !== st) st.appendChild(btn); } else if (btn.parentNode !== sheet) sheet.insertBefore(btn, bar); };
   place(); if (mq.addEventListener) mq.addEventListener('change', place); else if (mq.addListener) mq.addListener(place); }
-$('btnAgain').onclick = startRace;
+/* Race again goes through the between-races ad check too (before, only the Garage button did, so players who
+   kept tapping Race again never saw an interstitial). The next race starts once the ad is closed. */
+let adBusy = false;
+$('btnAgain').onclick = async () => {
+  if (adBusy) return;
+  if (phase === 'done' && !replay) {
+    const p = maybeInterstitial();
+    if (p) { adBusy = true; try { await p; } catch (e) {} adBusy = false; }
+  }
+  startRace();
+};
 $('btnToGarage').onclick = showGarage;
 $('btnGarage').onclick = showGarage;
 /* gear icon: open the garage on Race > Career with the Settings panel unfolded */
