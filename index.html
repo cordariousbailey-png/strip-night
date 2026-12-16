@@ -4426,9 +4426,11 @@ function showGarage() {
   if (replay) stopReplay();
   if (LIVE && !LIVE.ending) { LIVE = null; PK.st = 'idle'; pkBoot(); }
   phase = 'garage'; coachOff(); GHOST = null; newRace(); setGas(false); goArmed = false; $('btnGo').classList.remove('on');
-  $('garage').hidden = false; renderGarage(); $('slipSheet').hidden = true; setHint(''); if (wasPhase === 'done') maybeInterstitial();
-  if (PEND_UNL) { const L = PEND_UNL; PEND_UNL = null; setTimeout(() => { if (!$('garage').hidden) unlockReveal(L); }, 500); }
-  else setTimeout(maybeLoginReward, 700);
+  $('garage').hidden = false; renderGarage(); $('slipSheet').hidden = true; setHint(''); const adP = wasPhase === 'done' ? maybeInterstitial() : null;
+  /* the unlock reveal and the daily payout wait until a between-races ad is closed, so they never pop up (with sound) behind it */
+  const after = fn => { if (adP) adP.then(fn, fn); else fn(); };
+  if (PEND_UNL) { const L = PEND_UNL; PEND_UNL = null; after(() => setTimeout(() => { if (!$('garage').hidden) unlockReveal(L); }, 500)); }
+  else after(() => setTimeout(maybeLoginReward, 700));
 }
 function foul() {
   phase = 'foul'; phaseT = 0; if (tutOn()) coach('Tutorial', 'Red light', 'You let go before the green. Wait for the green next time.', ['btnGo']);
