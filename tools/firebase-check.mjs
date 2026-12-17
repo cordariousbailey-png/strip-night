@@ -50,3 +50,23 @@ ok(qq.ok, 'match lookup query ' + qq.status);
 await fetch(`${base}/pm/${code}/r/${B.uid}`, { method: 'DELETE', headers: B.H });
 const dm = await fetch(`${base}/pm/${code}`, { method: 'DELETE', headers: A.H }); ok(dm.ok, 'clean up match ' + dm.status);
 const dq = await fetch(`${base}/pq_test/${A.uid}`, { method: 'DELETE', headers: A.H }); ok(dq.ok, 'clean up queue ' + dq.status);
+
+// ---- grudge callouts ----
+const cc = 'Z' + Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+const coF = { uid: S(A.uid), name: S('CheckBot'), et: { doubleValue: 12.345 }, mph: { doubleValue: 110.2 }, carName: S('Test Car'), data: S(JSON.stringify(data)), tr: S(JSON.stringify(tr)), at: T(new Date()) };
+const coMk = await fetch(`${base}/co/${cc}?currentDocument.exists=false`, { method: 'PATCH', headers: A.H, body: JSON.stringify({ fields: coF }) });
+ok(coMk.ok, 'create a callout ' + coMk.status + (coMk.ok ? '' : ' ' + (await coMk.text()).slice(0, 200)));
+const coAgain = await fetch(`${base}/co/${cc}?currentDocument.exists=false`, { method: 'PATCH', headers: A.H, body: JSON.stringify({ fields: coF }) });
+ok(!coAgain.ok, 'a callout cannot be overwritten (' + coAgain.status + ')');
+const coFake = await fetch(`${base}/co/Z${cc.slice(1, 5)}2?currentDocument.exists=false`, { method: 'PATCH', headers: B.H, body: JSON.stringify({ fields: coF }) });
+ok(coFake.status === 403, 'nobody can post a callout as someone else (' + coFake.status + ')');
+const coRd = await fetch(`${base}/co/${cc}`, { headers: B.H });
+ok(coRd.ok, 'another player loads the callout ' + coRd.status);
+const coRes = await fetch(`${base}/co/${cc}/r/${B.uid}`, { method: 'PATCH', headers: B.H, body: JSON.stringify({ fields: { name: S('Joiner'), et: { doubleValue: 11.9 }, win: { booleanValue: true }, car: S('Fox'), at: T(new Date()) } }) });
+ok(coRes.ok, 'taker posts their result ' + coRes.status);
+const coResFake = await fetch(`${base}/co/${cc}/r/${B.uid}`, { method: 'PATCH', headers: A.H, body: JSON.stringify({ fields: { name: S('Joiner'), et: { doubleValue: 20 }, win: { booleanValue: false }, car: S('Fox'), at: T(new Date()) } }) });
+ok(coResFake.status === 403, 'nobody can change someone else\'s result (' + coResFake.status + ')');
+const coList = await fetch(`${base}/co/${cc}/r?pageSize=100`, { headers: A.H }); const coLj = coList.ok ? await coList.json() : {};
+ok(coList.ok && (coLj.documents || []).length === 1, 'caller sees who took the callout ' + coList.status);
+await fetch(`${base}/co/${cc}/r/${B.uid}`, { method: 'DELETE', headers: B.H });
+const coDel = await fetch(`${base}/co/${cc}`, { method: 'DELETE', headers: A.H }); ok(coDel.ok, 'clean up callout ' + coDel.status);

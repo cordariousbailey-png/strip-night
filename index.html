@@ -1200,8 +1200,8 @@ body.burning .dock .inner { grid-template-columns: 1.15fr .85fr 1.15fr; }
 }
 /* v263 compact results for landscape phones: time slip on the left, result, payout and buttons on the right, all on one screen */
 @media (orientation: landscape) and (max-height: 560px) {
-  #slipSheet .sheet { display: grid !important; grid-template-columns: minmax(0, 1.3fr) minmax(0, .5fr) minmax(0, .5fr); grid-template-areas: "slip rb rb" "slip pay pay" "slip ad ad" "slip again again" "slip rep gar"; column-gap: 16px; row-gap: 6px; align-content: center; align-items: start; width: 100%; max-width: 1000px; min-height: 100%; box-sizing: border-box; padding: 6px max(14px, env(safe-area-inset-right, 0px)) 6px max(14px, env(safe-area-inset-left, 0px)) !important; }
-  #slipSheet:has(#btnReplay[hidden]) .sheet { grid-template-areas: "slip rb rb" "slip pay pay" "slip ad ad" "slip again again" "slip gar gar"; }
+  #slipSheet .sheet { display: grid !important; grid-template-columns: minmax(0, 1.3fr) minmax(0, .5fr) minmax(0, .5fr); grid-template-areas: "slip rb rb" "slip pay pay" "slip ad ad" "slip sh sh" "slip again again" "slip rep gar"; column-gap: 16px; row-gap: 6px; align-content: center; align-items: start; width: 100%; max-width: 1000px; min-height: 100%; box-sizing: border-box; padding: 6px max(14px, env(safe-area-inset-right, 0px)) 6px max(14px, env(safe-area-inset-left, 0px)) !important; }
+  #slipSheet:has(#btnReplay[hidden]) .sheet { grid-template-areas: "slip rb rb" "slip pay pay" "slip ad ad" "slip sh sh" "slip again again" "slip gar gar"; }
   #resBanner { grid-area: rb; margin: 0 !important; }
   #resBanner .stamp { font-size: clamp(26px, 9vh, 42px); padding: 3px 14px 2px; border-width: 3px; }
   #resBanner small { margin-top: 4px; font-size: 11px; }
@@ -1273,6 +1273,36 @@ body.burning .dock .inner { grid-template-columns: 1.15fr .85fr 1.15fr; }
   #rivalList .rival .rk { margin-top: 3px; gap: 3px 6px; font-size: 9.5px; }
   #rivalList .rival .rk .mk { font-size: 8.5px; padding: 0 5px; }
   #rivalList .rival .sp { height: 46px; bottom: 4px; }
+}
+/* callouts and clips */
+.shrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 16px; margin-top: 10px; }
+.shrow[hidden] { display: none; }
+.shrow button { min-height: 46px; border-radius: 999px; border: 1px solid #ff4fa3; background: linear-gradient(180deg, #3a1240, #1a0820); color: #fff; font: 800 14px var(--f-body); letter-spacing: .05em; text-transform: uppercase; box-shadow: 0 0 14px rgba(255,79,163,.3); }
+.shrow button[hidden] { display: none; }
+.shrow button#btnCallout { border-color: #35d6ff; background: linear-gradient(180deg, #0f2f52, #081428); box-shadow: 0 0 14px rgba(53,214,255,.3); }
+.shrow:has(button[hidden]) { grid-template-columns: 1fr; }
+#coBox { position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; padding: 10px; background: rgba(4,3,14,.88); }
+#coBox[hidden] { display: none; }
+.cobox { width: min(560px, 100%); max-height: 100%; overflow-y: auto; box-sizing: border-box; padding: 14px 18px; border-radius: 16px; background: linear-gradient(180deg, #1b1038, #0a0718); border: 1px solid #ff4fa3; box-shadow: 0 0 30px rgba(255,79,163,.35); color: #fff; text-align: center; }
+.cobox h3 { margin: 0 0 6px; font: italic 900 30px var(--f-display); color: #ff4fa3; letter-spacing: .06em; text-shadow: 0 0 14px rgba(255,79,163,.6); }
+.cobox p { margin: 6px 0; font: 600 13px/1.45 var(--f-mono); color: #d8d0f0; }
+.cobox .big { font: italic 900 40px var(--f-display); color: #7dffb0; text-shadow: 0 0 14px rgba(125,255,176,.5); }
+.cobox .code { margin: 4px 0; font: 800 34px var(--f-mono); letter-spacing: .22em; color: #ffd24a; text-shadow: 0 0 14px rgba(255,210,74,.5); }
+.cobox .acts { display: flex; gap: 8px; margin-top: 12px; }
+.cobox .acts .cta { flex: 1; margin: 0; min-height: 44px; height: 44px; font-size: 16px; }
+.cobox .olrow { text-align: left; }
+.clipcv { display: block; margin: 6px auto; height: min(52vh, 420px); width: auto; max-width: 100%; aspect-ratio: 9 / 16; border-radius: 10px; border: 1px solid #3a3366; background: #000; }
+.olghost .gt.lost { color: #ff8aa8; }
+.olnote.cobonus { color: #7dffb0; }
+@media (orientation: landscape) and (max-height: 560px) {
+  #shareRow { grid-area: sh; margin: 0 !important; padding: 0 !important; }
+  #shareRow button { min-height: 34px; height: 34px; font-size: 12px; }
+  .cobox { padding: 10px 14px; }
+  .cobox h3 { font-size: 24px; margin-bottom: 2px; }
+  .cobox p { margin: 3px 0; font-size: 12px; }
+  .cobox .big, .cobox .code { font-size: 28px; }
+  .clipcv { height: min(60vh, 300px); }
+  .cobox:has(.clipcv) { width: min(720px, 100%); }
 }
 </style>
 
@@ -1502,6 +1532,7 @@ body.burning .dock .inner { grid-template-columns: 1.15fr .85fr 1.15fr; }
     <div class="slip" id="slip"></div>
     <div class="pay" id="pay"></div>
     <div class="adrow" id="adRow"></div>
+    <div class="shrow" id="shareRow" hidden><button type="button" id="btnClip">Make clip</button><button type="button" id="btnCallout">Call out</button></div>
     <button class="cta alt" id="btnReplay" type="button" hidden>Watch replay</button>
     <button class="cta" id="btnAgain" type="button">Race again</button>
     <button class="cta alt" id="btnToGarage" type="button">Garage</button>
@@ -4701,6 +4732,7 @@ function holMenus() {
 
 /* ---------- cinematic results: stamp slam, printing slip, prize count-up, confetti, haptics ---------- */
 function resultFx(o) {
+  LASTRES = o;
   const sh = $('slipSheet'), box = sh.firstElementChild; let B = $('resBanner');
   if (!B) { B = document.createElement('div'); B.id = 'resBanner'; box.insertBefore(B, box.firstChild); }
   const kind = o.foul ? 'foul' : o.dead ? 'dead' : o.win ? 'win' : 'loss';
@@ -4854,6 +4886,7 @@ function endRace(wasFoul) {
   $('btnReplay').hidden = wasFoul || rec.length < 8;
   $('slipSheet').hidden = false; $('slipSheet').scrollTop = 0;
   try { olAfterRace(wasFoul); } catch (_) {}
+  try { shareRowSync(wasFoul); } catch (_) {}
   if (!wasFoul && !(player && player.blown)) afterScene(win, firstWin, rvIdx);
   { const fo = { win, foul: wasFoul, dead: !wasFoul && !!player.blown, margin, prize: wasFoul ? 0 : prize, rv }; let tries = 0;
     const go = () => { try { if (!$('story').hidden && tries++ < 400) { setTimeout(go, 150); return; } if (!$('slipSheet').hidden) { resultFx(fo); if (unlockList.length) setTimeout(() => { const L = unlockList.slice(); if (!$('slipSheet').hidden || (phase === 'garage' && !$('garage').hidden)) unlockReveal(L); else PEND_UNL = L; }, FX_CALM ? 900 : 3300); } } catch (e) {} }; setTimeout(go, 60); } /* wait for any story scene to close first */
@@ -5776,7 +5809,8 @@ function drawOpp(o, base) {
 }
 /* keep your best run per class on this phone; upload it when online is on */
 function olAfterRace(wasFoul) {
-  if (wasFoul || !player || player.blown) return;
+  LASTRUN = null; if (wasFoul || !player || player.blown) return;
+  try { LASTRUN = ghostFromPlayer(); } catch (_) {}
   const g = ghostFromPlayer(); if (!g || !g.cls) return;
   if (!save.ghosts) save.ghosts = {};
   const old = save.ghosts[g.cls];
@@ -5848,6 +5882,7 @@ function renderOnline() {
   sv.onclick = () => { const v = cleanName(inp.value); if (v.length < 3) { msg.textContent = 'Use 3 to 16 letters, numbers, spaces, - or _.'; return; } if (!save.ol) save.ol = {}; const ch = v !== save.ol.name; save.ol.name = v; persist(); msg.textContent = 'Saved.';
     if (ch && OL_ON() && save.ghosts) Object.values(save.ghosts).forEach(g => olUpload(g).catch(() => {})); };
   nr.appendChild(inp); nr.appendChild(sv); nb.appendChild(nr); nb.appendChild(msg); U.appendChild(nb);
+  if (OL_ON()) coRender(U);
   /* your own ghost in this class */
   const head = mk('h3', 'olsec'); head.appendChild(document.createTextNode('Your class: ')); const cb = mk('b', null, C.name); cb.style.color = C.col; head.appendChild(cb); U.appendChild(head);
   const mine = save.ghosts && save.ghosts[cls] ? cleanGhost(save.ghosts[cls]) : null;
@@ -5893,8 +5928,9 @@ function ghostEnd(wasFoul) {
     win = pT < oT; margin = dead ? 0 : Math.abs(pT - oT);
     pET = player.marks[1320] ? player.marks[1320].t : null;
     if (pET !== null && (save.best === null || pET < save.best)) { save.best = pET; newBest = true; }
-    const day = dayKey(); if (!save.olDay || save.olDay.d !== day) save.olDay = { d: day, n: 0 };
-    if (save.olDay.n < 10) { prize = win ? 200 : 40; save.olDay.n++; } else capped = true;
+    if (G.co) prize = coResult(G, win, pET, false);
+    else { const day = dayKey(); if (!save.olDay || save.olDay.d !== day) save.olDay = { d: day, n: 0 };
+      if (save.olDay.n < 10) { prize = win ? 200 : 40; save.olDay.n++; } else capped = true; }
     save.cash += prize; condStale = true;
     persist(); olAfterRace(false);
   }
@@ -5908,7 +5944,8 @@ function ghostEnd(wasFoul) {
     ["1000'", f ? '<span>---</span>' : cell(player, 1000), f ? '<span>---</span>' : cell(opp, 1000)],
     ['1/4 ET', f ? '<span>---</span>' : cell(player, 1320, true), f ? '<span>---</span>' : cell(opp, 1320, true)]
   ];
-  let html = '<div class="slip-h"><b>Strip Night Dragway · Online</b><span>' + esc(new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) + ' · vs ' + esc(G.me ? 'your ghost' : G.name) + ' · ' + esc(G.carName || '') + '</span></div>';
+  if (wasFoul && G.co) coResult(G, false, null, true);
+  let html = '<div class="slip-h"><b>Strip Night Dragway · ' + (G.co ? 'Callout ' + G.co : 'Online') + '</b><span>' + esc(new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) + ' · vs ' + esc(G.me ? 'your ghost' : G.name) + ' · ' + esc(G.carName || '') + '</span></div>';
   html += '<div class="sg head"><span></span><span>LANE 1<br>YOU</span><span>LANE 2<br>' + esc(them) + '</span></div>';
   rows.forEach((r, i) => { html += '<div class="sg' + (i === 5 ? ' big' : '') + '"><span>' + r[0] + '</span>' + r[1] + r[2] + '</div>'; });
   if (wasFoul) html += '<div class="slip-win">Red light<small>Left ' + foulBy.toFixed(3) + ' s before the green. Disqualified.</small></div>';
@@ -5918,7 +5955,8 @@ function ghostEnd(wasFoul) {
   let pay = '';
   if (wasFoul) pay = '<span>No prize for a red light.</span>';
   else {
-    pay += '<span>' + (win ? 'Online win' : 'Online race') + ' <b>+' + money(prize) + '</b></span>';
+    pay += '<span>' + (G.co ? (G.me ? 'Your own callout' : win ? 'Callout crushed' : 'Callout lost') : win ? 'Online win' : 'Online race') + ' <b>+' + money(prize) + '</b></span>';
+    if (G.co && !G.me) pay += '<span>' + esc(G.name) + ' <em>' + (win ? 'sees you beat their run' : 'held you off') + '</em></span>';
     if (capped) pay += '<span>Online payouts <em>used up for today</em></span>';
     if (player.grade) pay += '<span>Launch <em>' + player.grade + '</em></span>';
     if (newBest) pay += '<span>New best <em>' + fmt(save.best, 3) + ' s</em></span>';
@@ -5928,6 +5966,7 @@ function ghostEnd(wasFoul) {
   $('pay').innerHTML = pay;
   renderAdRow({ prize: wasFoul ? 0 : prize, dead: !wasFoul && !!player.blown, eng: save.eng, gate: false });
   $('btnReplay').hidden = wasFoul || rec.length < 8;
+  try { shareRowSync(wasFoul); } catch (_) {}
   $('slipSheet').hidden = false; $('slipSheet').scrollTop = 0;
   try { resultFx({ win, foul: wasFoul, dead: !wasFoul && !!player.blown, margin, prize: wasFoul ? 0 : prize, rv: { name: G.me ? 'your ghost' : G.name } }); } catch (_) {}
 }
@@ -6128,7 +6167,7 @@ async function liveEnd(wasFoul) {
   const myT = wasFoul || dead || !player.finished ? Infinity : player.t0 + player.finishClock;
   await livePush(true, wasFoul || dead);
   $('slip').innerHTML = '<div class="slip-h"><b>Pink slips · Live</b><span>vs ' + esc(L.oppName) + ' · ' + esc(L.theirs.name) + '</span></div><div class="slip-win">Waiting for ' + esc(L.oppName) + ' to cross the line…<small>Your time ' + (isFinite(myT) ? (myT - player.t0).toFixed(3) + ' s, R/T ' + player.t0.toFixed(3) : wasFoul ? 'red light' : 'no time') + '</small></div>';
-  $('pay').innerHTML = ''; $('btnReplay').hidden = true; $('slipSheet').hidden = false;
+  $('pay').innerHTML = ''; $('btnReplay').hidden = true; $('shareRow').hidden = true; $('slipSheet').hidden = false;
   const t0 = Date.now();
   while (!L.g.done && !L.g.quit) { await new Promise(r => setTimeout(r, 700)); await livePull(); if (Date.now() - L.g.seen > 20000 || Date.now() - t0 > 60000) { L.g.quit = true; break; } }
   const g = L.g, oT = g.quit || g.foul || !g.done || !(g.fc > 0) ? Infinity : g.rt + g.fc;
@@ -7903,7 +7942,7 @@ function frame(ts) {
   if (FX.slow > 0) { if (!replay && phase === 'run') { dt *= 0.3; FX.slow -= raw / 1000; } else FX.slow = 0; } /* finish slow-motion */
   acc += dt; const h = 1 / 240; let n = 0;
   if (replay) replayStep(dt); else { while (acc >= h && n < 40) { update(h); acc -= h; n++; } if (n >= 40) acc = 0; }
-  if (!(gar && !replay && ts - (frame.ld || 0) < 45)) { frame.ld = ts; draw(); } /* the garage and cutscenes only need about 22 fps */
+  if (!CLIP_ON && !(gar && !replay && ts - (frame.ld || 0) < 45)) { frame.ld = ts; draw(); } /* the garage and cutscenes only need about 22 fps */
   audioTick(); perfWatch(raw);
   requestAnimationFrame(frame);
 }
@@ -9030,6 +9069,393 @@ function sfxDeny() { beep(170, 0.1, 'square', 0.04); setTimeout(() => beep(140, 
     } catch (er) {}
   }, true); }
 document.addEventListener('pointerdown', () => audioStart(), { passive: true }); /* the first tap anywhere starts the soundtrack */
+/* ---------- grudge callouts and vertical race clips ----------
+   Callouts: after a clean race, "Call out" uploads that exact run to Firestore under a 6-character code (co/<code>) and opens the
+   phone's share sheet with a link. Whoever opens the link, or types the code in Race > Online, races that run as a ghost. Their result
+   goes to co/<code>/r/<uid>, so the caller's Grudge Board shows who took the callout and who beat them.
+   Clips: "Make clip" re-renders the race replay into a 720x1280 canvas (title, race, live timing, result card, callout code, Play Store
+   watermark), records it with MediaRecorder and shares the video file, ready for TikTok and YouTube Shorts. */
+var LASTRUN = null, LASTRES = null, LASTCODE = null, CLIP_ON = false;
+const CLIP_DPR = 1.2, CLIP_CROP = 0.85; /* the race is drawn 1.2x bigger and cut just below the near curb */
+const CO_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const CO = { res: {}, at: 0, busy: false, bonus: 0 };
+function coSave() {
+  if (!save.co || typeof save.co !== 'object') save.co = {};
+  const C = save.co; ['mine', 'took'].forEach(k => { if (!Array.isArray(C[k])) C[k] = []; });
+  ['def', 'paid'].forEach(k => { if (!C[k] || typeof C[k] !== 'object') C[k] = {}; });
+  return C;
+}
+coSave();
+function coCode() {
+  const a = new Uint32Array(6); try { crypto.getRandomValues(a); } catch (_) { for (let i = 0; i < 6; i++) a[i] = Math.floor(Math.random() * 1e9); }
+  let s = ''; for (let i = 0; i < 6; i++) s += CO_ABC[a[i] % 32]; return s;
+}
+/* a code, or a link with one in it */
+function coParse(s) {
+  s = String(s || '').trim(); const m = s.match(/(?:[?&]c=|callout\/)([A-Za-z0-9]{6})/); if (m) s = m[1];
+  s = s.toUpperCase().replace(/[^A-Z0-9]/g, ''); return s.length === 6 && [...s].every(ch => CO_ABC.includes(ch)) ? s : '';
+}
+const coLink = (c, g) => 'https://cordariousbailey-png.github.io/c/?c=' + c + (g ? '&n=' + encodeURIComponent(olName() || 'Racer') + '&t=' + g.et.toFixed(3) + '&car=' + encodeURIComponent(g.carName || '') : '');
+const fsAuthH = a => ({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.idToken });
+
+/* ---- Firestore ---- */
+async function coCreate(g) {
+  const a = await olAuth();
+  const doc = { v: GHOST_V, name: olName(), cls: g.cls, et: g.et, mph: g.mph, rt: g.rt, fc: g.fc, lr: g.lr, eng: g.eng, voice: g.voice, snd: g.snd, nos: g.nos, carName: g.carName, look: g.look, mk: g.mk };
+  for (let i = 0; i < 4; i++) {
+    const code = coCode();
+    const fields = { uid: { stringValue: a.uid }, name: { stringValue: olName() }, et: { doubleValue: g.et }, mph: { doubleValue: g.mph }, carName: { stringValue: g.carName },
+      data: { stringValue: JSON.stringify(doc) }, tr: { stringValue: JSON.stringify(g.tr) }, at: { timestampValue: new Date().toISOString() } };
+    const r = await fetch(fsBase() + '/co/' + code + '?currentDocument.exists=false', { method: 'PATCH', headers: fsAuthH(a), body: JSON.stringify({ fields }) });
+    if (r.ok) { const C = coSave(); C.mine.unshift({ c: code, et: g.et, mph: g.mph, car: g.carName, at: Date.now() }); C.mine = C.mine.slice(0, 12); persist(); CO.at = 0; return code; }
+    if (r.status === 401 || r.status === 403) throw new Error('denied ' + r.status);
+  }
+  throw new Error('no free code');
+}
+async function coFetch(code) {
+  const a = await olAuth();
+  const r = await fetch(fsBase() + '/co/' + code, { headers: fsAuthH(a) });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error('load ' + r.status);
+  const d = await r.json(), f = d.fields || {};
+  const meta = JSON.parse(f.data.stringValue), tr = JSON.parse(f.tr.stringValue), uid = f.uid ? f.uid.stringValue : '';
+  const g = cleanGhost(Object.assign(meta, { tr, uid, cls: meta.cls }));
+  if (!g) return null; g.co = code; g.me = uid === a.uid; return g;
+}
+async function coPost(code, win, et) {
+  const a = await olAuth();
+  const fields = { name: { stringValue: olName() || 'Racer' }, et: { doubleValue: et || 0 }, win: { booleanValue: !!win }, car: { stringValue: String(curCar().name || '').slice(0, 40) }, at: { timestampValue: new Date().toISOString() } };
+  const r = await fetch(fsBase() + '/co/' + code + '/r/' + encodeURIComponent(a.uid), { method: 'PATCH', headers: fsAuthH(a), body: JSON.stringify({ fields }) });
+  if (!r.ok) throw new Error('post ' + r.status);
+}
+/* who took your callouts; each taker you held off pays $100 (up to $1,000 a day) */
+async function coLoadMine() {
+  const C = coSave(), a = await olAuth(), out = {};
+  for (const m of C.mine.slice(0, 6)) {
+    try {
+      const r = await fetch(fsBase() + '/co/' + m.c + '/r?pageSize=100', { headers: fsAuthH(a) }); if (!r.ok) continue;
+      const j = await r.json(), list = (j.documents || []).map(d => fsDec(d.fields)).filter(x => x.name);
+      out[m.c] = { n: list.length, beat: list.filter(x => x.win).sort((x, y) => (x.et || 99) - (y.et || 99)), held: list.filter(x => !x.win).length };
+    } catch (_) {}
+  }
+  CO.res = out; CO.at = Date.now();
+  const day = dayKey(); if (!C.bday || C.bday.d !== day) C.bday = { d: day, n: 0 };
+  let pay = 0;
+  Object.keys(out).forEach(c => { const add = Math.max(0, out[c].held - (C.def[c] || 0)); if (!add) return; const room = Math.max(0, 10 - C.bday.n), k = Math.min(add, room); C.def[c] = (C.def[c] || 0) + add; C.bday.n += k; pay += k * 100; });
+  if (pay) { save.cash += pay; CO.bonus = pay; const el = $('cash'); if (el) el.textContent = money(save.cash); track('callout_defended', { cash: pay }); }
+  persist();
+}
+function coRefreshMine(force) {
+  const C = coSave(); if (!OL_ON() || !C.mine.length || CO.busy || (!force && Date.now() - CO.at < 60000)) return;
+  CO.busy = true; coLoadMine().catch(() => {}).finally(() => { CO.busy = false; if (gTab === 'online' && !$('garage').hidden) renderOnline(); });
+}
+/* after racing someone's callout: pay, remember it, and tell the caller (only your best try counts) */
+function coResult(G, win, et, foul) {
+  const C = coSave(); if (G.me) return 0;
+  const prev = C.took.find(t => t.c === G.co); let prize = 0;
+  if (!foul) { if (win && !C.paid[G.co]) { C.paid[G.co] = 1; prize = 500; } else if (!prev) prize = 40; }
+  const better = !prev || (win && !prev.w) || (!!win === !!prev.w && et != null && (prev.et == null || et < prev.et));
+  const row = { c: G.co, n: G.name, car: G.carName, them: G.et, et: et == null ? null : +et.toFixed(3), w: win ? 1 : 0, at: Date.now() };
+  if (!prev) C.took.unshift(row); else if (better) Object.assign(prev, row);
+  C.took = C.took.slice(0, 20); persist();
+  if (better && OL_ON()) coPost(G.co, win, et).catch(() => {});
+  track('callout_race', { win: win ? 1 : 0, foul: foul ? 1 : 0 });
+  return prize;
+}
+
+/* ---- sharing: the Capacitor Share plugin in the app, the Web Share API in a browser ---- */
+function capP(n) { try { return window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins ? Capacitor.Plugins[n] : null; } catch (_) { return null; } }
+async function blobB64(b) {
+  const u = new Uint8Array(await b.arrayBuffer()); let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+async function cacheFile(blob, name) {
+  const F = capP('Filesystem'), CH = 3 * 256 * 1024, path = 'clips/' + name; let uri = '';
+  for (let i = 0; i < blob.size; i += CH) {
+    const data = await blobB64(blob.slice(i, i + CH));
+    if (!i) uri = (await F.writeFile({ path, data, directory: 'CACHE', recursive: true })).uri; else await F.appendFile({ path, data, directory: 'CACHE' });
+  }
+  return uri || (await F.getUri({ path, directory: 'CACHE' })).uri;
+}
+async function shareOut(o) {
+  const S = capP('Share');
+  try {
+    if (S) {
+      if (o.blob) { if (!capP('Filesystem')) throw new Error('no fs'); const uri = await cacheFile(o.blob, o.name); await S.share({ title: o.title, text: o.text, files: [uri], dialogTitle: o.title }); }
+      else await S.share({ title: o.title, text: o.text, dialogTitle: o.title });
+      return 'ok';
+    }
+    if (navigator.share) {
+      if (o.blob) { const f = new File([o.blob], o.name, { type: o.blob.type }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: o.title, text: o.text }); return 'ok'; } }
+      else { await navigator.share({ title: o.title, text: o.text }); return 'ok'; }
+    }
+  } catch (e) { if (/cancel|abort/i.test(String(e && (e.message || e.name || e)))) return 'cancel'; }
+  if (o.blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(o.blob); a.download = o.name; document.body.appendChild(a); a.click(); a.remove(); return 'saved'; }
+  try { await navigator.clipboard.writeText(o.text); return 'copied'; } catch (_) { return 'fail'; }
+}
+function coText(code, g) {
+  return (olName() || 'A racer') + ' called you out on Strip Night: Drag Racing! Beat my ' + g.et.toFixed(3) + ' s quarter mile' + (g.carName ? ' in my ' + g.carName : '') + '. Callout code ' + code + '\n' + coLink(code, g);
+}
+
+/* ---- the callout box (incoming callouts, sending, and clip preview all use it) ---- */
+function coBox(build) {
+  let B = $('coBox'); if (!B) { B = mk('div'); B.id = 'coBox'; B.setAttribute('role', 'dialog'); document.body.appendChild(B); }
+  B.textContent = ''; const card = mk('div', 'cobox'); B.appendChild(card); B.hidden = false;
+  const close = () => { B.hidden = true; B.textContent = ''; };
+  build(card, close); return close;
+}
+function coBtns(card, list) { const r = mk('div', 'acts'); list.forEach(x => { const b = mk('button', x[2] ? 'cta' : 'cta alt', x[0]); b.type = 'button'; b.onclick = x[1]; r.appendChild(b); }); card.appendChild(r); return r; }
+/* name first if there isn't one: callouts and results show it */
+function coNameRow(card, after) {
+  if (olName()) return false;
+  card.appendChild(mk('p', null, 'Pick a racer name first. Other players see it on your callouts.'));
+  const r = mk('div', 'olrow'), inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 16; inp.className = 'olin'; inp.placeholder = '3 to 16 letters or numbers'; inp.setAttribute('aria-label', 'Racer name');
+  const sv = mk('button', 'olbtn', 'Save'); sv.type = 'button'; r.appendChild(inp); r.appendChild(sv); card.appendChild(r);
+  const msg = mk('p'); card.appendChild(msg);
+  sv.onclick = () => { const v = cleanName(inp.value); if (v.length < 3) { msg.textContent = 'Use 3 to 16 letters, numbers, spaces, - or _.'; return; } if (!save.ol) save.ol = {}; save.ol.name = v; persist(); after(); };
+  return true;
+}
+/* send: upload this run and open the share sheet */
+async function coSend() {
+  const g = LASTRUN; if (!g || !OL_ON()) return;
+  const close = coBox((card, close) => {
+    card.appendChild(mk('h3', null, 'CALL OUT'));
+    if (coNameRow(card, () => coSend())) { coBtns(card, [['Not now', () => close()]]); return; }
+    card.appendChild(mk('p', null, 'Sending your ' + g.et.toFixed(3) + ' s run…'));
+  });
+  if (!olName()) return;
+  try {
+    const code = LASTCODE && LASTCODE.run === g ? LASTCODE.c : await coCreate(g);
+    LASTCODE = { run: g, c: code }; track('callout_sent', { et: +g.et.toFixed(2) });
+    coBox((card, close) => {
+      card.appendChild(mk('h3', null, 'CALLOUT READY'));
+      card.appendChild(mk('div', 'code', code));
+      card.appendChild(mk('p', null, 'Anyone with this code or link races your exact ' + g.et.toFixed(3) + ' s run. Beat them all and you earn $100 for every racer you hold off. They win $500 if they beat you.'));
+      coBtns(card, [['Share callout', async () => { const r = await shareOut({ title: 'Strip Night callout', text: coText(code, g) }); if (r === 'copied') card.querySelector('p').textContent = 'Copied. Paste it anywhere.'; }, 1], ['Make clip', () => { close(); makeClip(); }], ['Done', () => close()]]);
+    });
+  } catch (e) {
+    coBox((card, close) => { card.appendChild(mk('h3', null, 'NO SIGNAL')); card.appendChild(mk('p', null, navigator.onLine === false ? 'You are offline. Callouts need the internet.' : 'Could not reach the online server. Try again in a bit.')); coBtns(card, [['OK', () => close()]]); });
+  }
+}
+/* receive: wait until the player is in the garage or on a time slip, then offer the race */
+function coReady() {
+  const h = id => { const e = $(id); return !e || e.hidden; };
+  return h('title') && h('starter') && h('story') && !CLIP_ON && h('coBox') && ((phase === 'garage' && !$('garage').hidden) || (phase === 'done' && !$('slipSheet').hidden && !replay));
+}
+function coOpen(code, tries) {
+  tries = tries || 0;
+  if (!coReady()) { if (tries < 400) setTimeout(() => coOpen(code, tries + 1), 1500); return; }
+  if (!OL_ON()) return;
+  coBox(card => { card.appendChild(mk('h3', null, 'CALLOUT')); card.appendChild(mk('p', null, 'Loading callout ' + code + '…')); });
+  coFetch(code).then(g => {
+    if (!g) { coBox((card, close) => { card.appendChild(mk('h3', null, 'NOT FOUND')); card.appendChild(mk('p', null, 'No callout has the code ' + code + '. Check the letters and try again.')); coBtns(card, [['OK', () => close()]]); }); return; }
+    const prev = coSave().took.find(t => t.c === code);
+    coBox((card, close) => {
+      card.appendChild(mk('h3', null, g.me ? 'YOUR CALLOUT' : 'YOU GOT CALLED OUT'));
+      card.appendChild(mk('p', null, g.me ? 'This is your own run. Racing it pays nothing.' : g.name + ' wants a grudge race.'));
+      card.appendChild(mk('div', 'big', g.et.toFixed(3) + ' s'));
+      card.appendChild(mk('p', null, Math.round(g.mph) + ' mph · ' + (g.carName || 'unknown car') + ' · R/T ' + g.rt.toFixed(3)));
+      if (prev) card.appendChild(mk('p', null, prev.w ? 'You already beat them. Run it again for a better time.' : 'They beat you last time. Run it back.'));
+      else if (!g.me) card.appendChild(mk('p', null, 'Beat it for $500. You race your current car: ' + curCar().name + '.'));
+      const go = () => { close(); $('slipSheet').hidden = true; track('callout_opened'); raceGhost(g); };
+      if (!g.me && coNameRow(card, go)) { coBtns(card, [['Not now', () => close()]]); return; }
+      coBtns(card, [['Race them', go, 1], ['Not now', () => close()]]);
+    });
+  }).catch(() => { coBox((card, close) => { card.appendChild(mk('h3', null, 'NO SIGNAL')); card.appendChild(mk('p', null, 'Could not load the callout. Check your connection and try again.')); coBtns(card, [['Retry', () => { close(); coOpen(code); }, 1], ['Cancel', () => close()]]); }); });
+}
+/* links: stripnight://callout/CODE from the web page, or a code typed in */
+(function coLinks() {
+  const A = capP('App');
+  if (A) {
+    try { A.addListener('appUrlOpen', e => { const c = coParse(e && e.url); if (c) coOpen(c); }); } catch (_) {}
+    try { if (A.getLaunchUrl) A.getLaunchUrl().then(r => { const c = coParse(r && r.url); if (c) coOpen(c); }).catch(() => {}); } catch (_) {}
+  }
+  try { const c = /[?&]c=/.test(location.search) ? coParse(location.search) : ''; if (c) coOpen(c); } catch (_) {}
+})();
+
+/* ---- Grudge Board (top of Race > Online) ---- */
+function coRender(U) {
+  const C = coSave(), box = mk('div', 'olcard');
+  box.appendChild(mk('div', 'olh', 'Grudge Board · Callouts'));
+  const r = mk('div', 'olrow'), inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 120; inp.className = 'olin'; inp.placeholder = 'Callout code, like K7PX2M'; inp.setAttribute('aria-label', 'Callout code'); inp.autocapitalize = 'characters';
+  const go = mk('button', 'olbtn', 'Race it'); go.type = 'button'; r.appendChild(inp); r.appendChild(go); box.appendChild(r);
+  const note = mk('div', 'olnote', 'Got called out? Enter the code. To call someone out, finish a clean race and tap Call out on the time slip.');
+  box.appendChild(note);
+  go.onclick = () => { const c = coParse(inp.value); if (!c) { note.textContent = 'A callout code is 6 letters and numbers, like K7PX2M.'; return; } coOpen(c); };
+  if (CO.bonus) { box.appendChild(mk('div', 'olnote cobonus', 'You held off your callouts: +' + money(CO.bonus))); CO.bonus = 0; }
+  if (C.mine.length) {
+    box.appendChild(mk('h3', 'olsec', 'Your callouts'));
+    C.mine.slice(0, 6).forEach(m => {
+      const row = mk('div', 'olghost'), L = mk('div', 'gl'), R = CO.res[m.c];
+      L.appendChild(mk('div', 'gn', m.c + ' · ' + m.et.toFixed(3) + ' s')); L.appendChild(mk('div', 'gc', m.car || ''));
+      L.appendChild(mk('div', 'gt' + (R && R.beat.length ? ' lost' : ''), !R ? (OL_ON() ? (CO.busy ? 'Checking…' : 'No takers yet') : '') : !R.n ? 'No takers yet' : R.n + ' took it · held off ' + R.held + (R.beat.length ? ' · beaten by ' + R.beat.slice(0, 3).map(x => x.name + (x.et ? ' (' + x.et.toFixed(3) + ')' : '')).join(', ') : '')));
+      row.appendChild(L); const b = mk('button', 'olbtn sm', 'Share'); b.type = 'button'; b.onclick = () => shareOut({ title: 'Strip Night callout', text: coText(m.c, { et: m.et, carName: m.car }) }); row.appendChild(b); box.appendChild(row);
+    });
+  }
+  if (C.took.length) {
+    box.appendChild(mk('h3', 'olsec', 'Callouts you took'));
+    const lb = mk('ol', 'ollb'); C.took.slice(0, 8).forEach(t => { const li = mk('li', t.w ? 'me' : ''); li.appendChild(mk('span', 'r', t.w ? 'W' : 'L')); li.appendChild(mk('span', 'n', (t.w ? 'Beat ' : 'Lost to ') + t.n)); li.appendChild(mk('span', 'c', t.car || '')); li.appendChild(mk('span', 't', (t.et ? t.et.toFixed(3) : '---') + ' / ' + (+t.them).toFixed(3))); lb.appendChild(li); });
+    box.appendChild(lb);
+  }
+  U.appendChild(box);
+  coRefreshMine();
+}
+
+/* ---- share row on the time slip ---- */
+function shareRowSync(foul) {
+  if (foul) LASTRUN = null;
+  const okClip = !foul && rec.length >= 8 && !!clipMime(), okCo = !!(LASTRUN && OL_ON() && !LIVE);
+  $('btnClip').hidden = !okClip; $('btnCallout').hidden = !okCo; $('shareRow').hidden = !okClip && !okCo;
+  $('btnCallout').textContent = GHOST && GHOST.co && !GHOST.me ? 'Call them back' : 'Call out';
+}
+
+/* ---- vertical clips ---- */
+function clipMime() {
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return '';
+  for (const t of ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']) { try { if (MediaRecorder.isTypeSupported(t)) return t; } catch (_) {} }
+  return '';
+}
+function clipTimeline() {
+  const N = rec.length, fx = f => { const i = rec.findIndex(f); return i < 0 ? -1 : i; };
+  let iGo = fx(f => f.ph === 'run'); if (iGo < 0) iGo = 0;
+  let iFin = fx(f => f.p.finished); if (iFin < 0) iFin = N - 1;
+  let iOf = fx(f => f.o.finished); if (iOf < 0) iOf = iFin;
+  const i0 = Math.max(0, iGo - 45), i1 = Math.max(i0 + 1, iFin - 16), i2 = Math.min(N - 1, Math.max(i1 + 1, iFin + 8)), i3 = Math.min(N - 1, Math.max(i2, Math.min(Math.max(iFin, iOf) + 14, iFin + 75)));
+  const seg = [[i0, i1, 1], [i1, i2, 0.3], [i2, i3, 1]].filter(s => s[1] > s[0]).map(s => ({ a: s[0], b: s[1], sp: s[2], d: (s[1] - s[0]) / 30 / s[2] }));
+  return { seg, i0, i3, run: seg.reduce((x, s) => x + s.d, 0) };
+}
+function clipFi(T, t) { for (const s of T.seg) { if (t <= s.d) return s.a + t * 30 * s.sp; t -= s.d; } return T.i3; }
+/* draw the race into the clip's scene canvas with the game's own renderer */
+function clipScene(sctx, SW, SH, fi) {
+  replay.t = fi / 30; replayStep(0);
+  const s = { W, H, DPR, ctx, padL, padR, HUDF, HDRW, GASW, replay, camX, ppm };
+  ctx = sctx; W = Math.round(SW / CLIP_DPR); H = Math.round(SH / CLIP_DPR); DPR = CLIP_DPR; padL = padR = 16; HUDF = false; HDRW = 0; GASW = 0; replay = null;
+  try { draw(); } catch (_) {} finally { ({ W, H, DPR, ctx, padL, padR, HUDF, HDRW, GASW, replay, camX, ppm } = s); }
+}
+function clipFrame(g, sc, o) {
+  const VW = 720, VH = 1280, SY = 300, SH = Math.round(sc.height * CLIP_CROP), p = player, q = opp, t = o.t;
+  const tx = (s, x, y, f, c, al, blur) => { g.font = f; g.textAlign = al || 'center'; g.fillStyle = c; if (blur) { g.shadowColor = c; g.shadowBlur = blur; } g.fillText(s, x, y); g.shadowBlur = 0; };
+  let bg = g.createLinearGradient(0, 0, 0, VH); bg.addColorStop(0, '#07041a'); bg.addColorStop(0.5, '#140a33'); bg.addColorStop(1, '#05030f');
+  g.fillStyle = bg; g.fillRect(0, 0, VW, VH);
+  /* title */
+  tx('STRIP NIGHT', VW / 2, 112, 'italic 900 104px ' + F_DISP, '#ff4fa3', 28);
+  tx('STRIP NIGHT', VW / 2, 112, 'italic 900 104px ' + F_DISP, '#ffe0f0');
+  tx('D R A G   R A C I N G', VW / 2, 152, '700 24px ' + F_MONO, '#35d6ff', 10);
+  const me = (olName() || 'YOU').toUpperCase(), them = String(o.them || 'RIVAL').toUpperCase();
+  g.font = 'italic 900 44px ' + F_DISP; const wl = g.measureText(me).width, wv = g.measureText(' VS ').width, wr = g.measureText(them).width, sx = (VW - wl - wv - wr) / 2;
+  tx(me, sx, 226, 'italic 900 44px ' + F_DISP, '#7fe6ff', 'left', 8); tx(' VS ', sx + wl, 226, 'italic 900 44px ' + F_DISP, '#ffffff', 'left'); tx(them, sx + wl + wv, 226, 'italic 900 44px ' + F_DISP, '#ffd66e', 'left', 8);
+  tx(o.tag, VW / 2, 270, '800 22px ' + F_MONO, '#b9a8ff');
+  /* the race */
+  g.drawImage(sc, 0, 0, VW, SH, 0, SY, VW, SH);
+  const nl = (y, c) => { g.fillStyle = c; g.shadowColor = c; g.shadowBlur = 16; g.fillRect(0, y, VW, 4); g.shadowBlur = 0; };
+  nl(SY - 4, '#ff4fa3'); nl(SY + SH, '#35d6ff');
+  /* live timing, one card per lane */
+  const et = r => r.finished && r.marks[1320] ? r.marks[1320].t : (typeof r.rollAt === 'number' && r.clock > r.rollAt && phase !== 'tree' ? r.clock - r.rollAt : 0);
+  const card = (x, r, name, col) => {
+    const y = SY + SH + 40, w = 320, h = 220;
+    g.fillStyle = 'rgba(12,8,30,.9)'; g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, 18) : g.rect(x, y, w, h); g.fill(); g.stroke();
+    tx(name, x + w / 2, y + 44, 'italic 900 34px ' + F_DISP, col);
+    const done = r.finished && r.marks[1320];
+    tx(r.blown ? 'DNF' : et(r).toFixed(3), x + w / 2, y + 128, 'italic 900 78px ' + F_DISP, r.blown ? '#ff5a7a' : done ? '#7dffb0' : '#ffffff', 'center', done ? 14 : 0);
+    tx(Math.round(done ? r.marks[1320].v : r.v * MPH) + ' MPH', x + w / 2, y + 180, '700 28px ' + F_MONO, '#ffd0e7');
+  };
+  card(28, p, 'LANE 1 \u00b7 ' + me.slice(0, 10), '#35d6ff'); card(372, q, 'LANE 2 \u00b7 ' + them.slice(0, 10), '#ffd66e');
+  /* intro */
+  if (t < o.intro) {
+    const k = t / o.intro, a = k < 0.75 ? 1 : (1 - k) / 0.25;
+    g.fillStyle = 'rgba(5,3,15,' + (0.55 * a).toFixed(3) + ')'; g.fillRect(0, SY, VW, SH);
+    g.save(); g.globalAlpha = a; g.translate(VW / 2, SY + SH / 2); g.scale(1 + 0.25 * (1 - Math.min(1, k * 3)), 1 + 0.25 * (1 - Math.min(1, k * 3)));
+    tx(o.introBig, 0, 10, 'italic 900 96px ' + F_DISP, '#ff4fa3', 'center', 30); tx(o.introBig, 0, 10, 'italic 900 96px ' + F_DISP, '#fff');
+    tx(o.introSub, 0, 66, '800 26px ' + F_MONO, '#ffd66e'); g.restore();
+  }
+  /* outro: result card over the race */
+  if (t > o.end) {
+    const a = Math.min(1, (t - o.end) / 0.35);
+    g.save(); g.globalAlpha = a; g.fillStyle = 'rgba(5,3,15,.78)'; g.fillRect(0, SY, VW, SH);
+    const R = o.res, col = R.win ? '#7dffb0' : '#ff5a7a';
+    g.translate(VW / 2, SY + SH / 2 - 60); g.rotate(-0.06); g.scale(1 + 0.6 * (1 - a), 1 + 0.6 * (1 - a));
+    g.strokeStyle = col; g.lineWidth = 8; g.shadowColor = col; g.shadowBlur = 24; g.strokeRect(-230, -78, 460, 130); g.shadowBlur = 0;
+    tx(R.stamp, 0, 28, 'italic 900 112px ' + F_DISP, col, 'center', 20); g.restore();
+    g.save(); g.globalAlpha = a;
+    if (R.sub) tx(R.sub, VW / 2, SY + SH / 2 + 66, '800 30px ' + F_MONO, '#ffffff');
+    if (o.code) { tx('THINK YOU\u2019RE FASTER?', VW / 2, SY + SH / 2 + 136, 'italic 900 44px ' + F_DISP, '#ffd66e', 'center', 10); tx('CALLOUT CODE  ' + o.code, VW / 2, SY + SH / 2 + 190, '800 40px ' + F_MONO, '#ff4fa3', 'center', 14); }
+    else tx('THINK YOU\u2019RE FASTER?', VW / 2, SY + SH / 2 + 150, 'italic 900 52px ' + F_DISP, '#ffd66e', 'center', 10);
+    g.restore();
+  }
+  /* watermark */
+  g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(0, VH - 86, VW, 86);
+  tx('FREE ON GOOGLE PLAY', VW / 2, VH - 50, '800 26px ' + F_MONO, '#ffffff');
+  tx('Strip Night: Drag Racing \u00b7 Midnight Grudge Games', VW / 2, VH - 18, '600 20px ' + F_MONO, '#b9a8ff');
+}
+async function makeClip() {
+  if (CLIP_ON || rec.length < 8) return;
+  const mime = clipMime();
+  if (!mime) { coBox((card, close) => { card.appendChild(mk('h3', null, 'CLIPS UNAVAILABLE')); card.appendChild(mk('p', null, 'This phone\u2019s Android System WebView is too old to record video. Update it from the Play Store, then try again.')); coBtns(card, [['OK', () => close()]]); }); return; }
+  /* put a callout code on the clip when one can be made, so viewers have something to race */
+  const g0 = LASTRUN;
+  let code = LASTCODE && LASTCODE.run === g0 ? LASTCODE.c : null;
+  if (!code && g0 && OL_ON() && olName()) {
+    coBox(card => { card.appendChild(mk('h3', null, 'MAKING CLIP')); card.appendChild(mk('p', null, 'Getting a callout code for your clip…')); });
+    try { code = await Promise.race([coCreate(g0), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 8000))]); LASTCODE = { run: g0, c: code }; } catch (_) { code = null; }
+  }
+  const R = LASTRES || {}, them = (GHOST && GHOST.me) ? 'MY GHOST' : oppName();
+  const win = !!R.win, dead = !!R.dead;
+  const pE = player.marks && player.marks[1320] ? player.marks[1320].t : null;
+  const res = { win, stamp: dead ? 'BLOWN' : win ? 'WIN' : 'LOSS', sub: dead ? 'ENGINE LET GO' : (pE ? pE.toFixed(3) + ' s @ ' + Math.round(player.marks[1320].v) + ' MPH' : '') + (R.margin > 0 && !dead ? '  \u00b7  BY ' + R.margin.toFixed(3) : '') };
+  const T = clipTimeline(), INTRO = 1.3, OUTRO = 3.4, total = INTRO + T.run + OUTRO;
+  const tag = GHOST && GHOST.co ? 'CALLOUT RACE \u00b7 QUARTER MILE' : GHOST || SG || LIVE ? 'ONLINE RACE \u00b7 QUARTER MILE' : 'QUARTER MILE GRUDGE RACE';
+  const o = { them, tag, res, code, intro: INTRO, end: INTRO + T.run, introBig: GHOST && GHOST.co ? 'CALLED OUT' : 'RUN IT', introSub: (curCar().name || '').toUpperCase().slice(0, 34) };
+  const VW = 720, VH = 1280, SW = 720, SH = 672;
+  const out = document.createElement('canvas'); out.width = VW; out.height = VH; out.className = 'clipcv'; const g = out.getContext('2d');
+  const sc = document.createElement('canvas'); sc.width = SW; sc.height = SH; const sctx = sc.getContext('2d');
+  let recd, chunks = [], cancel = false;
+  const close = coBox((card, close) => {
+    card.appendChild(mk('h3', null, 'MAKING CLIP'));
+    card.appendChild(out);
+    const pr = mk('p', 'clipst', 'Recording… keep the app open'); pr.id = 'clipSt'; card.appendChild(pr);
+    coBtns(card, [['Cancel', () => { cancel = true; }]]);
+  });
+  CLIP_ON = true; replay = { t: 0, spd: 1, paused: true }; FX.shake = 0;
+  const t0 = performance.now(); let lastF = -1;
+  try {
+    clipFrame(g, sc, Object.assign({ t: 0 }, o));
+    recd = new MediaRecorder(out.captureStream(30), { mimeType: mime, videoBitsPerSecond: 6000000 });
+    recd.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const stopped = new Promise(r => { recd.onstop = r; });
+    recd.start(500);
+    await new Promise(resolve => {
+      const tick = () => {
+        const t = (performance.now() - t0) / 1000;
+        if (cancel || t >= total) { resolve(); return; }
+        const f = Math.floor(t * 30);
+        if (f !== lastF) {
+          lastF = f; const tr = Math.max(0, Math.min(T.run, t - INTRO));
+          clipScene(sctx, SW, SH, clipFi(T, tr)); clipFrame(g, sc, Object.assign({ t }, o));
+          const st = $('clipSt'); if (st && f % 15 === 0) st.textContent = 'Recording… ' + Math.max(1, Math.ceil(total - t)) + ' s · keep the app open';
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    recd.stop(); await stopped;
+  } catch (e) { cancel = true; }
+  finally { CLIP_ON = false; stopReplay(); }
+  if (cancel || !chunks.length) { close(); return; }
+  const type = mime.split(';')[0], blob = new Blob(chunks, { type }), name = 'strip-night-' + (pE ? pE.toFixed(3).replace('.', '-') : 'race') + '-' + Date.now().toString(36) + (type === 'video/mp4' ? '.mp4' : '.webm');
+  track('clip_made', { s: Math.round(total), callout: code ? 1 : 0 });
+  const url = URL.createObjectURL(blob);
+  coBox((card, close) => {
+    card.appendChild(mk('h3', null, 'CLIP READY'));
+    const v = document.createElement('video'); v.src = url; v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.className = 'clipcv'; card.appendChild(v); try { v.play(); } catch (_) {}
+    const msg = mk('p', null, 'Post it on TikTok, Reels or Shorts and add a sound there.' + (code ? ' Your callout code ' + code + ' is on the clip.' : '')); card.appendChild(msg);
+    const text = code ? coText(code, g0) : 'Strip Night: Drag Racing, free on Google Play ' + PLAY_URL;
+    coBtns(card, [['Share clip', async () => { msg.textContent = 'Opening the share sheet…'; const r = await shareOut({ blob, name, title: 'Strip Night clip', text }); msg.textContent = r === 'ok' ? 'Shared. Tag @midnightgrudge8 so we can see it.' : r === 'saved' ? 'Saved to your downloads.' : r === 'cancel' ? 'Post it on TikTok, Reels or Shorts and add a sound there.' : 'Sharing did not work on this phone.'; if (r === 'ok') track('clip_shared'); }, 1], ['Close', () => { close(); URL.revokeObjectURL(url); }]]);
+  });
+}
+$('btnClip').onclick = () => makeClip();
+$('btnCallout').onclick = () => coSend();
+
 newRace();
 resize();
 renderGarage();
