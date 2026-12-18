@@ -6751,7 +6751,15 @@ function openExt(url) {
   try { if (window.open(url, '_blank', 'noopener')) return; } catch (e) {}
   location.href = url;
 }
-function rateApp() { save.seen.rated = 1; persist(); openExt(PLAY_URL); }
+async function rateApp() {
+  /* Google's in-app review sheet: players rate without leaving the game, which gets far more
+     ratings than sending them to the store. Google decides whether it shows (it has a quota),
+     so the store page stays the fallback when the plugin isn't there. */
+  save.seen.rated = 1; persist(); track('rate_prompt');
+  const R = capP('InAppReview');
+  if (R && R.requestReview) { try { await R.requestReview(); return; } catch (e) {} }
+  openExt(PLAY_URL);
+}
 function openHelp() {
   try {
     if ($('garage').hidden) showGarage();
