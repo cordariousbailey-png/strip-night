@@ -3167,6 +3167,7 @@ const repOf = d => Math.min(100, (save.rep && save.rep[d]) || 0);
 /* ---- callouts ---- */
 const CO_LINES = ['Heard you think that thing is fast. {s} says it isn’t.', 'You and me, tonight. {s} on the line.', 'My cousin says you got lucky. Prove him wrong. {s}.', 'Saw your last pass. Cute. {s}, bring it.', 'Bridge lights, midnight. {s} cash. Don’t be late.', 'Everybody’s talking about you. Let’s settle it. {s}.'];
 function coMaybe() {
+  if (save.co && !save.co.name) save.co = null; /* leftover from a restored v1.0.81 save */
   if (save.co || frontier() < 1) return null;
   save.coGap = (save.coGap || 0) + 1; if (save.coGap < 2 || Math.random() > 0.35) return null;
   save.coGap = 0;
@@ -3267,7 +3268,7 @@ const spName = id => (SPONSORS.find(s => s.id === id) || { n: 'Sponsor' }).n;
 /* ---- Race tab: district board and callout ---- */
 function renderDistrict() {
   const B = $('distCard'); if (!B || !PD) return; B.textContent = '';
-  if (save.co) {
+  if (save.co && save.co.name) {
     const c = save.co, box = mk('div', 'cobox');
     box.appendChild(mk('div', 'coh', '\u{1F4F1} Text from ' + c.name));
     box.appendChild(mk('p', 'comsg', '“' + c.msg + '”'));
@@ -4125,7 +4126,9 @@ const BURN = (() => {
   function params(sp, car, b, cond) {
     const drive = driveOf(car), eng = sp.eng, m = CAR.mass + eng.mass, r = CAR.wheelR, lv = b.tires | 0;
     const wD = TIRE_W[lv], wN = drive === 'A' ? wD : Math.max(205, Math.round(wD * 0.8));
-    const wfF = drive === 'F' ? sp.load : drive === 'R' ? 1 - sp.load : (car.fw || 0.55);
+    /* real weight on the driven axle. car.load is a launch-traction number and goes up to 1.0 on the Demon (all weight on the rears),
+       which left the fronts with no weight, so the brakes couldn't hold the car and it drove out of the box. Keep it realistic here. */
+    const ld = clamp(sp.load, 0.45, 0.66), wfF = drive === 'F' ? ld : drive === 'R' ? 1 - ld : (car.fw || 0.55);
     const split = drive === 'A' ? (car.split || AWD_SPLIT[car.id] || 0.4) : drive === 'F' ? 1 : 0;
     const pk = sp.power * eng.k * (cond.pw || 1);
     let tq0 = 0; for (let rp = 1500; rp <= eng.red; rp += 250) tq0 = Math.max(tq0, torque(eng.tq, rp));
@@ -9212,9 +9215,19 @@ var LASTRUN = null, LASTRES = null, LASTCODE = null, CLIP_ON = false;
 const CLIP_DPR = 1.2, CLIP_CROP = 0.85; /* the race is drawn 1.2x bigger and cut just below the near curb */
 const CO_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CO = { res: {}, at: 0, busy: false, bonus: 0 };
+/* online grudge callouts live in save.gco. v1.0.81 kept them in save.co, which is also the street-race text from a rival,
+   so every save got an empty "Text from undefined" card that never expired. Move that data out and drop the empty text. */
+(function coMigrate() {
+  const c = save.co; if (!c || typeof c !== 'object') return;
+  const g = save.gco && typeof save.gco === 'object' ? save.gco : (save.gco = {});
+  ['mine', 'took'].forEach(k => { if (Array.isArray(c[k])) { g[k] = (Array.isArray(g[k]) ? g[k] : []).concat(c[k]); } delete c[k]; });
+  ['def', 'paid'].forEach(k => { if (c[k] && typeof c[k] === 'object') g[k] = Object.assign({}, c[k], g[k] || {}); delete c[k]; });
+  if (typeof c.name !== 'string' || !c.name || !Number.isFinite(c.left) || !Number.isFinite(c.prize)) save.co = null;
+  persist();
+})();
 function coSave() {
-  if (!save.co || typeof save.co !== 'object') save.co = {};
-  const C = save.co; ['mine', 'took'].forEach(k => { if (!Array.isArray(C[k])) C[k] = []; });
+  if (!save.gco || typeof save.gco !== 'object') save.gco = {};
+  const C = save.gco; ['mine', 'took'].forEach(k => { if (!Array.isArray(C[k])) C[k] = []; });
   ['def', 'paid'].forEach(k => { if (!C[k] || typeof C[k] !== 'object') C[k] = {}; });
   return C;
 }
