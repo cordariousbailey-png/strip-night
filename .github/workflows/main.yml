@@ -34,7 +34,9 @@ jobs:
           # Firebase Analytics is added only when the GOOGLE_SERVICES_JSON secret exists:
           # the plugin crashes the app on launch without that file.
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            npm install --no-save @capacitor-firebase/analytics@^6.3.1 firebase@^10.14.1 || { sleep 15; npm install --no-save @capacitor-firebase/analytics@^6.3.1 firebase@^10.14.1; }
+            # --save (in this build only): Capacitor only links plugins that package.json lists.
+            # With --no-save the plugin was downloaded but never added to the app, so no events were sent.
+            npm install --save @capacitor-firebase/analytics@^6.3.1 firebase@^10.14.1 || { sleep 15; npm install --save @capacitor-firebase/analytics@^6.3.1 firebase@^10.14.1; }
           fi
           npx cap add android
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
@@ -45,6 +47,11 @@ jobs:
             echo "Firebase Analytics: skipped (no GOOGLE_SERVICES_JSON secret)"
           fi
           npx cap sync android
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            # fail loudly if Analytics didn't make it into the Android project
+            grep -q "capacitor-firebase-analytics" android/capacitor.settings.gradle || { echo "Firebase Analytics plugin was NOT linked into the app"; cat android/capacitor.settings.gradle; exit 1; }
+            echo "Firebase Analytics plugin linked:"; grep "capacitor-firebase" android/capacitor.settings.gradle
+          fi
           npx capacitor-assets generate --android --iconBackgroundColor "#0b0d28" --splashBackgroundColor "#0b0d28"
       - name: Apply fixes
         run: |

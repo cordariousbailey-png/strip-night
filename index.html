@@ -5177,7 +5177,7 @@ function renderCars() {
     b.onclick = () => {
       if (!owned) {
         if (!open || save.cash < c.price || garageFull()) return;
-        save.cash -= c.price; save.ownedCars.push(c.id); (save.carAt = save.carAt || {})[c.id] = Date.now(); save.cars[c.id] = freshBuild(c); save.cars[c.id].paint = stockPick(c); (save.tints = save.tints || {})[c.id] = stockTintOf(c, stockPick(c)); markFab(c.id, c.eng);
+        save.cash -= c.price; track('car_bought', { car: c.id, price: c.price, from: 'dealer' }); save.ownedCars.push(c.id); (save.carAt = save.carAt || {})[c.id] = Date.now(); save.cars[c.id] = freshBuild(c); save.cars[c.id].paint = stockPick(c); (save.tints = save.tints || {})[c.id] = stockTintOf(c, stockPick(c)); markFab(c.id, c.eng);
         if (!save.owned.includes(c.eng)) save.owned.push(c.eng);
       }
       switchCar(c.id);
@@ -5288,7 +5288,7 @@ function renderEngines() {
     else { b.textContent = money(total); b.disabled = save.cash < total; b.setAttribute('aria-label', 'Buy and install ' + e.name + ' for ' + money(total) + (need ? ', including ' + money(need) + ' of fabrication' : '')); }
     b.onclick = () => {
       if (!fit.ok || save.cash < total) return;
-      save.cash -= total; if (!owned) save.owned.push(e.id);
+      save.cash -= total; track('engine_bought', { engine: e.id, cost: total }); if (!owned) save.owned.push(e.id);
       markFab(save.car, e.id);
       save.eng = e.id; persist(); newRace(); renderGarage();
     };
@@ -5330,7 +5330,7 @@ function renderLooks() {
     const set = v => { if (!save.kit) save.kit = {}; save.kit[save.car] = v; persist(); renderLooks(); drawPreview(); try { renderCars(); } catch (_) {} };
     mkb('Stock', st !== 'on', () => { if (st) set('own'); });
     if (st) mkb(K.name, st === 'on', () => set('on'));
-    else mkb(K.name + ' \u00b7 ' + money(K.price), false, () => { if (save.cash < K.price) return; save.cash -= K.price; $('cash').textContent = money(save.cash); set('on'); }, save.cash < K.price);
+    else mkb(K.name + ' \u00b7 ' + money(K.price), false, () => { if (save.cash < K.price) return; save.cash -= K.price; track('kit_bought', { car: save.car, price: K.price }); $('cash').textContent = money(save.cash); set('on'); }, save.cash < K.price);
   }
   if (LIVERIES[save.car]) {
     /* holiday liveries: unlocked as gifts during the holiday event, kept forever */
@@ -5537,7 +5537,7 @@ function fitPart(o) {
   persist(); newRace(); renderGarage();
 }
 function pullPart(o) { const eb = ebState(); if (eb[o.slot] !== o.id) return; delete eb[o.slot]; save.inv[o.id] = (save.inv[o.id] || 0) + 1; persist(); newRace(); renderGarage(); }
-function buyPart(o, install) { if (save.cash < o.c) return; save.cash -= o.c; save.inv[o.id] = (save.inv[o.id] || 0) + 1; if (install) fitPart(o); else { persist(); renderGarage(); } }
+function buyPart(o, install) { if (save.cash < o.c) return; save.cash -= o.c; track('part_bought', { part: o.id, cost: o.c, from: 'shop' }); save.inv[o.id] = (save.inv[o.id] || 0) + 1; if (install) fitPart(o); else { persist(); renderGarage(); } }
 function sellPart(o) { if (!(save.inv[o.id] > 0)) return; save.inv[o.id]--; if (save.inv[o.id] <= 0) delete save.inv[o.id]; save.cash += Math.floor(o.c * 0.5); persist(); renderGarage(); }
 /* the word follows the rounded % the player sees, and a part past its limit is never called safe */
 function riskWord(r, over) {
@@ -5573,12 +5573,12 @@ function renderBuilder(U) {
       d.appendChild(mk('span', null, ' · costs ' + Math.round(wv * 10) + '% power' + (wv > 0.6 ? ' and raises failure risk. Service soon.' : '.')));
       const sc = Math.round(((100 + e.price * 0.12) + buildValue(e.id) * 0.02 * Math.min(1.5, hl)) * (0.4 + wv) / 25) * 25;
       const sb = mk('button', 'buy', 'Service engine ' + money(sc)); sb.type = 'button'; sb.style.cssText = 'display:block;margin-top:8px'; sb.disabled = save.cash < sc;
-      sb.onclick = () => { if (save.cash < sc) return; save.cash -= sc; delete save.wear[e.id]; persist(); newRace(); renderGarage(); };
+      sb.onclick = () => { if (save.cash < sc) return; save.cash -= sc; track('engine_serviced', { engine: e.id, cost: sc }); delete save.wear[e.id]; persist(); newRace(); renderGarage(); };
       d.appendChild(sb); head.appendChild(d); } }
   if (save.dmg[e.id]) {
     const d = mk('div', 'dmg'); d.appendChild(mk('span', null, 'Engine damaged (' + save.dmg[e.id] + '). It makes only 45% power until rebuilt.'));
     const rb = mk('button', 'buy', 'Rebuild ' + money(rebuildCost(e))); rb.type = 'button'; rb.disabled = save.cash < rebuildCost(e);
-    rb.onclick = () => { if (save.cash < rebuildCost(e)) return; save.cash -= rebuildCost(e); delete save.dmg[save.eng]; delete save.wear[save.eng]; persist(); newRace(); renderGarage(); };
+    rb.onclick = () => { if (save.cash < rebuildCost(e)) return; track('engine_rebuilt', { engine: save.eng, cost: rebuildCost(e) }); save.cash -= rebuildCost(e); delete save.dmg[save.eng]; delete save.wear[save.eng]; persist(); newRace(); renderGarage(); };
     d.appendChild(rb); head.appendChild(d);
   }
   { const ins = Object.keys(eb).filter(k => eb[k]); if (ins.length) { const ra = mk('button', 'buy alt', 'Remove all ' + ins.length + ' installed parts'); ra.type = 'button'; ra.style.cssText = 'margin-top:10px;padding:8px 12px;font-size:12px';
@@ -5816,7 +5816,22 @@ function olAfterRace(wasFoul) {
   const old = save.ghosts[g.cls];
   if (old && old.et <= g.et) return;
   save.ghosts[g.cls] = g; persist();
-  if (OL_ON() && olName()) olUpload(g).catch(() => {});
+  if (OL_ON() && olName()) olUpload(g).then(() => ghostBonus(g)).catch(() => {});
+  else if (old) ghostNudge();   /* a new best they could be getting paid for */
+}
+/* posting a new best ghost pays a bonus, once per class per day, so the online lanes keep filling with fresh runs */
+const GHOST_BONUS = 250;
+function ghostBonus(g) {
+  if (!save.ol) save.ol = {}; const day = dayKey(), b = save.ol.gb || (save.ol.gb = {});
+  if (b[g.cls] === day) return;
+  b[g.cls] = day; save.cash += GHOST_BONUS; persist(); track('ghost_bonus', { cls: g.cls });
+  try { $('cash').textContent = money(save.cash); sfxCoin(); callout('GHOST POSTED +' + money(GHOST_BONUS), 'good', 'Your new best is live for other racers'); } catch (_) {}
+}
+function ghostNudge() {
+  if (!save.ol) save.ol = {}; const day = dayKey();
+  if (save.ol.nudge && (Date.parse(day) - Date.parse(save.ol.nudge)) < 3 * 864e5) return;   /* at most every 3 days */
+  save.ol.nudge = day; persist(); track('ghost_nudge');
+  try { callout('NEW PERSONAL BEST', 'good', 'Turn on Online Ghosts to post it for ' + money(GHOST_BONUS)); } catch (_) {}
 }
 function ghostRacer(g) {
   const o = new GhostRacer({ cond: COND, power: 1, mu: 1, auto: true, eng: ENGINES.find(e => e.id === g.eng) || ENGINES[0] }, g);
@@ -5848,6 +5863,7 @@ async function olUpload(g) {
   const r = await fetch(fsBase() + '/' + fsCol(g.cls) + '/' + encodeURIComponent(a.uid), { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.idToken }, body: JSON.stringify({ fields }) });
   if (!r.ok) throw new Error('upload ' + r.status);
   if (!save.ol) save.ol = {}; save.ol.up = save.ol.up || {}; save.ol.up[g.cls] = g.et; persist();
+  track('ghost_uploaded', { cls: g.cls, et: +(+g.et).toFixed(2) });
 }
 async function olFetch(cls) {
   const a = await olAuth();
@@ -6270,7 +6286,7 @@ function renderBlack(U) {
     row.appendChild(left);
     if (sold) row.appendChild(mk('div', 'stamp', 'SOLD'));
     else { row.appendChild(mk('div', 'stamp', 'HOT'));
-      const go = inst => { if (save.cash < price) return; save.cash -= price; bm.bought.push(o.id); save.inv[o.id] = (save.inv[o.id] || 0) + 1; if (inst) fitPart(o); else { persist(); renderGarage(); } };
+      const go = inst => { if (save.cash < price) return; save.cash -= price; track('part_bought', { part: o.id, cost: price, from: 'black_market' }); bm.bought.push(o.id); save.inv[o.id] = (save.inv[o.id] || 0) + 1; if (inst) fitPart(o); else { persist(); renderGarage(); } };
       const b1 = mk('button', 'buy', 'Buy & install ' + money(price)); b1.type = 'button'; b1.disabled = save.cash < price; b1.onclick = () => go(true); acts.appendChild(b1);
       const b2 = mk('button', 'buy alt', 'Buy only'); b2.type = 'button'; b2.disabled = save.cash < price; b2.onclick = () => go(false); acts.appendChild(b2); row.appendChild(acts); }
     list.appendChild(row);
@@ -6288,7 +6304,7 @@ function renderBlack(U) {
     const cvs = document.createElement('canvas'); cvs.className = 'thumb'; row.appendChild(cvs); try { drawCarThumb(cvs, car, freshBuild(car)); } catch (_) {}
     row.appendChild(mk('div', 'lift'));
     const b = mk('button', 'buy', sold ? 'Sold' : garageFull() ? 'Garage full' : 'Take it · ' + money(price)); b.type = 'button'; b.disabled = sold || garageFull() || save.cash < price;
-    b.onclick = () => { if (save.cash < price || sold || garageFull()) return; save.cash -= price; bm.bought.push('car:' + car.id); save.ownedCars.push(car.id); (save.carAt = save.carAt || {})[car.id] = Date.now(); save.cars[car.id] = freshBuild(car); markFab(car.id, car.eng); if (!save.owned.includes(car.eng)) save.owned.push(car.eng); switchCar(car.id); };
+    b.onclick = () => { if (save.cash < price || sold || garageFull()) return; save.cash -= price; track('car_bought', { car: car.id, price, from: 'black_market' }); bm.bought.push('car:' + car.id); save.ownedCars.push(car.id); (save.carAt = save.carAt || {})[car.id] = Date.now(); save.cars[car.id] = freshBuild(car); markFab(car.id, car.eng); if (!save.owned.includes(car.eng)) save.owned.push(car.eng); switchCar(car.id); };
     row.appendChild(b); row.appendChild(mk('div', 'us', car.drive + ' · ' + (car.req > beaten ? 'normally needs ' + (car.req - beaten) + ' more wins · ' : '') + 'premium ' + money(price))); IN.appendChild(row);
   }
   persist();
@@ -6328,7 +6344,7 @@ function renderShop() {
     const buy = document.createElement('button'); buy.type = 'button'; buy.className = 'buy';
     if (lvl >= max) { buy.textContent = lvl >= full ? 'Maxed' : 'Beat Jinx'; buy.disabled = true; }
     else { buy.textContent = money(cost); buy.disabled = save.cash < cost; buy.setAttribute('aria-label', 'Upgrade ' + u.name + ' for ' + money(cost)); }
-    buy.onclick = () => { if (lvl < max && save.cash >= cost) { save.cash -= cost; save[u.key] = lvl + 1; persist(); newRace(); renderGarage(); } };
+    buy.onclick = () => { if (lvl < max && save.cash >= cost) { save.cash -= cost; track('upgrade_bought', { upgrade: u.key, level: lvl + 1, cost }); save[u.key] = lvl + 1; persist(); newRace(); renderGarage(); } };
     row.appendChild(left); row.appendChild(buy); row.appendChild(st);
     if (lvl > 0) { const back = Math.floor(u.costs[lvl - 1] * 0.5), rm = document.createElement('button'); rm.type = 'button'; rm.className = 'buy alt'; rm.style.cssText = 'grid-column:1/-1;grid-row:4;justify-self:start;margin-top:6px;padding:7px 12px;font-size:12px'; rm.textContent = 'Remove level ' + lvl + ' · refund ' + money(back); rm.setAttribute('aria-label', 'Remove ' + u.name + ' level ' + lvl + ' and refund ' + money(back));
       rm.onclick = () => { if (!rm.dataset.sure) { rm.dataset.sure = 1; rm.textContent = 'Tap again to remove · +' + money(back); setTimeout(() => { if (rm.isConnected) { delete rm.dataset.sure; rm.textContent = 'Remove level ' + lvl + ' · refund ' + money(back); } }, 3000); return; } save.cash += back; save[u.key] = lvl - 1; persist(); newRace(); renderGarage(); };
@@ -6751,7 +6767,15 @@ function openExt(url) {
   try { if (window.open(url, '_blank', 'noopener')) return; } catch (e) {}
   location.href = url;
 }
-function rateApp() { save.seen.rated = 1; persist(); openExt(PLAY_URL); }
+async function rateApp() {
+  /* Google's in-app review sheet: players rate without leaving the game, which gets far more
+     ratings than sending them to the store. Google decides whether it shows (it has a quota),
+     so the store page stays the fallback when the plugin isn't there. */
+  save.seen.rated = 1; persist(); track('rate_prompt');
+  const R = capP('InAppReview');
+  if (R && R.requestReview) { try { await R.requestReview(); return; } catch (e) {} }
+  openExt(PLAY_URL);
+}
 function openHelp() {
   try {
     if ($('garage').hidden) showGarage();
@@ -6987,7 +7011,9 @@ function openBrush() {
 function tintSpec(cid) { const sp = tintSpec0(cid); if (sp && save.gloss && save.gloss[cid]) { sp.g = 1; sp.k += 'g'; if (save.gloss[cid] === 2) { sp.gl = 1; sp.k += 'L'; } if (save.gloss[cid] === 3) { sp.pl = 1; sp.k += 'P'; } if (save.gloss[cid] === 4) { sp.gx = 1; sp.k += 'X'; } if (save.gloss[cid] === 5) { sp.cm = 1; sp.k += 'C'; } } return sp; }
 /* factory colors for cars whose sprites are drawn in primer gray */
 const DEF_TINT = { cvic: 9, g35: 1, fk8: 10, e92: 6, r35: 11, blz: 1, e46: 6, chg: 9, dkh: 10, hur: 11, svt: 1, fg2: 6, thk: 9 };
-function tintSpec0(cid) { if (NOPAINT[cid] || livOf(cid)) return null; return tintOfVal(save.tints && save.tints[cid] != null ? save.tints[cid] : DEF_TINT[cid]); }
+/* sprites drawn in very light primer come out pastel when tinted (red turns pink): darken their colours */
+const TINT_DK = { svt: 0.56 };
+function tintSpec0(cid) { if (NOPAINT[cid] || livOf(cid)) return null; const sp = tintOfVal(save.tints && save.tints[cid] != null ? save.tints[cid] : DEF_TINT[cid]); if (sp && sp.h != null && TINT_DK[cid]) { sp.dk = TINT_DK[cid]; sp.k += 'd' + TINT_DK[cid]; } return sp; }
 function tintOfVal(t) { if (t == null) return null; if (typeof t === 'object') return t.h == null ? null : { h: t.h, s: t.s || .75, k: 'h' + t.h + '_' + (t.s || .75) }; const o = TINTS[t] && TINTS[t][1]; return o ? Object.assign({ k: 't' + t }, o) : null; }
 function paintImg(key, tn, im) {
   const ck = key + tn.k, hit = TINT_CACHE[ck]; if (hit) return hit;
@@ -7035,7 +7061,7 @@ function paintImg(key, tn, im) {
     }
     let cnt = 0; for (const l of ls) if (l > ph.nl) cnt++;
     const mean = cnt ? sum / cnt : .15, hue = tn.h != null ? tn.h : 215, sat = tn.s;
-    const tgt = tn.h != null ? .46 : tn.lo > .5 ? .8 : tn.lo > .2 ? .58 : .12, K = 3.2, olL = tn.h != null ? .12 : tgt * .38;
+    const tgt = tn.h != null ? .46 * (tn.dk || 1) : tn.lo > .5 ? .8 : tn.lo > .2 ? .58 : .12, K = 3.2, olL = tn.h != null ? .12 : tgt * .38;
     for (let m = 0; m < idx.length; m++) {
       const i = idx[m], l = ls[m];
       const L2 = l <= ph.nl ? olL : Math.max(.06, Math.min(.93, tgt + (l - mean) * K));
@@ -7048,7 +7074,7 @@ function paintImg(key, tn, im) {
     const q = hsl(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]), hh = q[0], ss = q[1], l = q[2];
     const body = neutral ? (l > (ph.nl || .02) && l < .92 && !glass[i] && !(hand && hand[i]) && !(zoneW && zoneW[i] && d[i * 4 + 2] - d[i * 4] >= 5)) : (ss > .2 && l > .03 && l < .92 && !(hand && hand[i]));
     if (!body) continue;
-    let o; if (tn.h != null) o = rgb(tn.h, neutral ? tn.s * .85 : tn.s * (0.55 + 0.45 * Math.min(1, ss / .7)), neutral ? Math.min(.74, .3 + l * .95) : l); else o = rgb(215, tn.s, Math.max(0, Math.min(1, (neutral && tn.lo > .1 ? Math.min(.8, .16 + l * 1.25) : l) * tn.lm + tn.lo)));
+    let o; if (tn.h != null) o = rgb(tn.h, neutral ? tn.s * .85 : tn.s * (0.55 + 0.45 * Math.min(1, ss / .7)), neutral ? Math.min(.74, .3 + l * .95) * (tn.dk || 1) : l * (tn.dk || 1)); else o = rgb(215, tn.s, Math.max(0, Math.min(1, (neutral && tn.lo > .1 ? Math.min(.8, .16 + l * 1.25) : l) * tn.lm + tn.lo)));
     d[i * 4] = o[0]; d[i * 4 + 1] = o[1]; d[i * 4 + 2] = o[2]; if (tn.g) chg.push(i);
   }
   if (tn.g && chg.length) { /* gloss: a bright clear-coat streak along the shoulder, a soft second one low on the door, and a gentle top-to-bottom gradient */
@@ -7386,7 +7412,11 @@ function drawCar(r, base, sc, color, roof, glowRgb, stripe, wst, trim) {
   const hb = ctx.createLinearGradient(L * lampF, 0, L * 1.9, 0); hb.addColorStop(0, 'rgba(255,240,200,.22)'); hb.addColorStop(1, 'rgba(255,240,200,0)');
   ctx.fillStyle = hb; ctx.beginPath(); ctx.moveTo(L * lampF, -lampY); ctx.lineTo(L * 1.9, -lampY - 0.09 * L); ctx.lineTo(L * 1.9, -lampY + 0.13 * L); ctx.closePath(); ctx.fill();
   glow(lampF * L, -lampY, L * 0.06, '255,240,210', 0.9);
-  if (r.flame > 0 || r.nos > 0) {
+  if ((r.flame > 0 || r.nos > 0) && FXGL.on()) {   /* shader flame from the tailpipe */
+    const big = r.nos > 0, len = (big ? 0.42 : 0.18) * L * (0.85 + Math.random() * 0.2);
+    if (r._fs == null) r._fs = Math.random() * 50;
+    FXGL.flame(ctx, 0.04 * L, -0.0925 * L, len + 0.04 * L, (big ? 0.11 : 0.07) * L, big, r._fs);
+  } else if (r.flame > 0 || r.nos > 0) {
     const big = r.nos > 0, len = (big ? 0.34 : 0.14) * L * (0.6 + Math.random() * 0.5);
     const fg = ctx.createLinearGradient(0.02 * L, 0, -len, 0);
     fg.addColorStop(0, big ? 'rgba(130,180,255,.95)' : 'rgba(255,200,80,.95)'); fg.addColorStop(1, big ? 'rgba(60,110,255,0)' : 'rgba(255,90,20,0)');
@@ -7395,6 +7425,102 @@ function drawCar(r, base, sc, color, roof, glowRgb, stripe, wst, trim) {
   ctx.globalCompositeOperation = 'source-over';
   ctx.restore();
 }
+
+/* ---------- shader effects (WebGL): nitrous / shift flames and tire smoke ----------
+   One small offscreen WebGL canvas runs GLSL fragment shaders; each frame the result is
+   stamped onto the 2D game canvas with smoothing off, so it lands as chunky pixel art.
+   Falls back to the old canvas drawing on low graphics or where WebGL isn't available. */
+const FXGL = (() => {
+  let gl = null, cv = null, prog = {}, buf = null, failed = false;
+  const VS = 'attribute vec2 p; varying vec2 uv; void main(){ uv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }';
+  const NOISE = `
+    precision mediump float; varying vec2 uv; uniform float t; uniform float seed; uniform vec2 res;
+    float h(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
+    float n(vec2 q){ vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+    float fbm(vec2 q){ float a = 0.5, v = 0.0; for (int i = 0; i < 4; i++) { v += a * n(q); q *= 2.03; a *= 0.5; } return v; }
+    vec2 px(){ return (floor(uv * res) + 0.5) / res; }   /* snap to the art's pixel grid */`;
+  /* flame: x=0 at the tailpipe, x=1 at the tip. kind 1 = nitrous (blue-white core, violet edge,
+     shock diamonds), kind 0 = the orange pop on a gear change */
+  const FLAME = NOISE + `
+    uniform float kind; uniform float power;
+    void main(){
+      vec2 q = px(); float x = 1.0 - q.x, y = q.y - 0.5;
+      float turb = fbm(vec2(x * 5.0 - t * 16.0, y * 4.0 + seed)) - 0.5;
+      float r = (0.40 * pow(max(0.0, 1.0 - x), 0.7) + 0.04) * (1.0 + 0.55 * turb) * (0.75 + 0.25 * power);
+      float d = abs(y + turb * 0.08 * x) / max(r, 0.001);
+      float body = clamp(1.0 - d, 0.0, 1.0) * pow(max(0.0, 1.0 - x), 0.55);
+      float core = smoothstep(0.45, 0.9, body);
+      float diam = kind * step(0.55, fract(x * 7.0 - t * 2.0)) * step(x, 0.6) * core * 0.6;
+      float v = clamp(body + diam, 0.0, 1.0);
+      float b = floor(v * 4.0 + 0.5) / 4.0;   /* stepped bands, like hand-drawn pixel fire */
+      vec3 hot = mix(vec3(1.0, 0.93, 0.62), vec3(0.88, 0.97, 1.0), kind);
+      vec3 mid = mix(vec3(1.0, 0.52, 0.12), vec3(0.38, 0.62, 1.0), kind);
+      vec3 edge = mix(vec3(0.85, 0.16, 0.05), vec3(0.52, 0.22, 0.98), kind);
+      vec3 col = b > 0.74 ? hot : b > 0.49 ? mid : edge;
+      float a = b > 0.01 ? min(1.0, b * 1.6) : 0.0;
+      gl_FragColor = vec4(col * a, a);
+    }`;
+  /* smoke: one billowing puff, re-rendered each frame so it churns; every particle stamps it
+     at its own size, flip and opacity */
+  const SMOKE = NOISE + `
+    void main(){
+      vec2 q = px() - 0.5; float r = length(q);
+      float w = fbm(q * 3.2 + vec2(seed, t * 0.35)) - 0.5;
+      float edge = 0.42 + 0.14 * w + 0.05 * sin(atan(q.y, q.x) * 5.0 + t + seed);
+      float dens = smoothstep(edge, edge - 0.2, r) * (0.65 + 0.6 * fbm(q * 6.0 - vec2(t * 0.5, seed)));
+      float lit = clamp(0.62 + q.y * 1.1 + w * 0.35, 0.35, 1.05);   /* lit from above by the street lights */
+      vec3 col = vec3(0.70, 0.73, 0.84) * lit + vec3(0.05, 0.02, 0.1) * (1.0 - lit);
+      float a = floor(clamp(dens, 0.0, 1.0) * 4.0 + 0.3) / 4.0 * 0.9;
+      gl_FragColor = vec4(col * a, a);
+    }`;
+  function compile(fs) {
+    const mk = (type, src) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
+    const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+    return pr;
+  }
+  function init() {
+    if (gl || failed) return !!gl;
+    try {
+      cv = document.createElement('canvas'); cv.width = 128; cv.height = 64;
+      gl = cv.getContext('webgl', { premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false });
+      if (!gl) throw new Error('no webgl');
+      prog.flame = compile(FLAME); prog.smoke = compile(SMOKE);
+      buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      cv.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; failed = true; });
+    } catch (e) { gl = null; failed = true; }
+    return !!gl;
+  }
+  function run(name, w, h, u) {
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const pr = prog[name]; gl.viewport(0, 0, w, h); gl.useProgram(pr);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    const loc = gl.getAttribLocation(pr, 'p'); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform2f(gl.getUniformLocation(pr, 'res'), w, h);
+    for (const k in u) gl.uniform1f(gl.getUniformLocation(pr, k), u[k]);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    return cv;
+  }
+  const on = () => !fxLow() && init();
+  let smokeAt = -1;
+  return {
+    on,
+    /* draws a flame into the 2D context with its tailpipe end at (x0, y) pointing left */
+    flame(c, x0, y, len, thick, nitrous, seed) {
+      const img = run('flame', 40, 14, { t: performance.now() / 1000, seed, kind: nitrous ? 1 : 0, power: 1 });
+      const sm = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false;
+      c.drawImage(img, x0 - len, y - thick / 2, len, thick);
+      c.imageSmoothingEnabled = sm;
+    },
+    /* the smoke puff for this frame (shared by every particle) */
+    smoke() {
+      const now = performance.now();
+      if (smokeAt !== now) { run('smoke', 24, 24, { t: now / 1000, seed: 3.7 }); smokeAt = now; }
+      return cv;
+    }
+  };
+})();
 
 /* ---------- race juice: camera shake, speed lines, nitrous punch, wet-street reflections, finish slow-mo ---------- */
 const FX = { shake: 0, flash: 0, blue: 0, gear: 1, mode: 'stage', nos: 0, fin: false, slow: 0, t: 0 };
@@ -7624,6 +7750,13 @@ function draw() {
 }
 
 function puff(pt, base, sc, sx) {
+  if (FXGL.on()) {   /* shader smoke: a churning pixel puff, each particle its own size and flip */
+    const img = FXGL.smoke(), R = pt.rad * (ppm / 26) * 1.5, x = sx(pt.x), y = base - 8 * sc + pt.oy * ppm * 0.1;
+    if (pt.f == null) pt.f = Math.random() < 0.5 ? -1 : 1;
+    ctx.save(); ctx.globalAlpha = Math.min(1, 0.55 * (pt.a || 1) * Math.max(0, pt.life)); ctx.imageSmoothingEnabled = false;
+    ctx.translate(x, y); ctx.scale(pt.f, 1); ctx.drawImage(img, -R, -R, R * 2, R * 2); ctx.restore();
+    return;
+  }
   ctx.fillStyle = 'rgba(190,196,214,' + (0.26 * (pt.a || 1) * Math.max(0, pt.life)).toFixed(3) + ')';
   ctx.beginPath(); ctx.arc(sx(pt.x), base - 8 * sc + pt.oy * ppm * 0.1, pt.rad * (ppm / 26), 0, 7); ctx.fill();
 }
