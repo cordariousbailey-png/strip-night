@@ -4126,7 +4126,9 @@ const BURN = (() => {
   function params(sp, car, b, cond) {
     const drive = driveOf(car), eng = sp.eng, m = CAR.mass + eng.mass, r = CAR.wheelR, lv = b.tires | 0;
     const wD = TIRE_W[lv], wN = drive === 'A' ? wD : Math.max(205, Math.round(wD * 0.8));
-    const wfF = drive === 'F' ? sp.load : drive === 'R' ? 1 - sp.load : (car.fw || 0.55);
+    /* real weight on the driven axle. car.load is a launch-traction number and goes up to 1.0 on the Demon (all weight on the rears),
+       which left the fronts with no weight, so the brakes couldn't hold the car and it drove out of the box. Keep it realistic here. */
+    const ld = clamp(sp.load, 0.45, 0.66), wfF = drive === 'F' ? ld : drive === 'R' ? 1 - ld : (car.fw || 0.55);
     const split = drive === 'A' ? (car.split || AWD_SPLIT[car.id] || 0.4) : drive === 'F' ? 1 : 0;
     const pk = sp.power * eng.k * (cond.pw || 1);
     let tq0 = 0; for (let rp = 1500; rp <= eng.red; rp += 250) tq0 = Math.max(tq0, torque(eng.tq, rp));
