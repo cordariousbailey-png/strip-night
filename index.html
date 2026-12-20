@@ -2802,7 +2802,7 @@ const money = n => '$' + Math.round(n).toLocaleString('en-US');
 const $ = id => document.getElementById(id);
 
 /* ---------- state ---------- */
-let player, opp, phase = 'garage', phaseT = 0, treeWait = 1.6, raceT = 0, finT = 0, gasHeld = false, foulBy = 0, goArmed = false, lcAdj = 1;
+let EZ = false, player, opp, phase = 'garage', phaseT = 0, treeWait = 1.6, raceT = 0, finT = 0, gasHeld = false, foulBy = 0, goArmed = false, lcAdj = 1;
 const particles = [];
 
 function buildSpec(b, car) {
@@ -3349,6 +3349,9 @@ function newRace() {
   if (BRK.on) opp.rt = Math.max(-1.35, opp.rt + (BRK.pd - BRK.od)); /* bracket: the slower dial leaves first */
   lcAdj = 1; goArmed = false;
   player.trace = []; SG = null;
+  EZ = phase === 'garage' || phase === 'done' || phase === 'foul' ? easyRace() : EZ;
+  if (rookie()) player.fail = null;
+  if (EZ) { player.auto = true; opp.power *= 0.82; opp.fail = null; opp.redLight = false; opp.rt = Math.max(0.3, opp.rt); opp.missP = 0; }
   if (GHOST) opp = ghostRacer(GHOST);
   else if (LIVE && !LIVE.ending) opp = liveRacer();
   else if (isStreet() && r.sg && !BRK.on) { SG = r.sg; opp = ghostRacer(SG); opp.rt = Math.max(-1.35, (SG.rt || 0) + (MU.kind === 'hcp' ? MU.off : 0)); }
@@ -3856,6 +3859,13 @@ function callout(text, cls, sub) {
 const setHint = t => { $('hint').textContent = t; };
 /* ---- first-race coach: a guided walk through burnout, staging, the tree, launching and shifting ---- */
 const tutOn = () => !(save.seen && save.seen.tut);
+/* v1.0.77: the very first race is an easy one. The game skips the burnout, stages, holds the revs, launches on green and shifts;
+   the player only holds GAS, and the rival is slowed so a new player wins it. The coached tutorial (burnout, staging, launch) follows as race 2. */
+const easyRace = () => tutOn() && !(save.seen && save.seen.ez) && !GHOST && !LIVE && !SG && !BRK.on;
+/* rookie protection: no engine failures and no engine wear in a player's first 3 races */
+const rookie = () => (save.passes | 0) < 3;
+/* drop-off tracking: each tutorial step is logged once per install */
+function tutStep(step) { try { save.seen.ts = save.seen.ts || {}; if (save.seen.ts[step]) return; save.seen.ts[step] = 1; persist(); track('tutorial_step', { step }); } catch (e) {} }
 const COACH_IDS = ['btnGas', 'btnGo', 'btnNos', 'btnBurn', 'btnLL'];
 function coach(n, title, sub, hl) {
   const c = $('coach'); if (!c) return;
@@ -3870,6 +3880,15 @@ let coachKey = '';
 function coachTick() {
   if ((!tutOn() && !(phase === 'burnout' && burnTutOn())) || !$('coach')) return;
   let n = 'Tutorial', t = '', sub = '', hl = [];
+  if (EZ) {
+    n = 'First race';
+    if (phase === 'burnout') { t = 'Rolling to the line'; sub = 'Your first race is easy. Just hold GAS when the lights come on.'; }
+    else if (phase === 'stage' || phase === 'tree' || (phase === 'run' && player.mode === 'stage')) { t = gasHeld ? 'Keep holding GAS' : 'Hold GAS'; sub = 'The car launches by itself on the green light.'; hl = ['btnGas']; }
+    else if (phase === 'run' && !player.finished) { t = gasHeld ? 'Keep holding GAS' : 'Hold GAS to go'; sub = 'Gears shift for you. Hold it all the way to the finish.'; hl = ['btnGas']; }
+    else return;
+    const k = n + t + sub; if (k !== coachKey) { coachKey = k; coach(n, t, sub, hl); }
+    return;
+  }
   const sc = player.eng.red / 7500, d = (player.rpm - player.idealRpm()) / sc, ok = Math.abs(d) <= 250;
   if (phase === 'burnout') {
     n = 'Burnout'; const P = bn.P, S = bn.S, as = save.bAssist > 0;
@@ -3906,7 +3925,7 @@ function coachTick() {
   const key = n + t + sub + hl.join();
   if (key !== coachKey) { coachKey = key; coach(n, t, sub, hl); }
 }
-$('coachX').onclick = () => { save.seen.tut = 1; if (bn.P) save.seen['b' + bn.P.drive] = 1; persist(); coachOff(); };
+$('coachX').onclick = () => { save.seen.tut = 1; save.seen.ez = 1; EZ = false; tutStep('skipped'); if (bn.P) save.seen['b' + bn.P.drive] = 1; persist(); coachOff(); };
 
 /* ---------- monetization ----------
    MCFG holds the store ids and the ad unit ids (Google's public test ids until you replace them).
@@ -3976,8 +3995,8 @@ const MONET = {
     if (this.demo || this._rw) return this._rw;
     const A = window.Capacitor && Capacitor.Plugins.AdMob; if (!A) return null;
     const id = MCFG.ads[this.plat === 'ios' ? 'ios' : 'android'].rewarded;
-    this._rw = A.prepareRewardVideoAd({ adId: id, isTesting: MCFG.testAds }).then(() => true, () => {
-      this._rw = null; track('ad_reward_no_fill'); setTimeout(() => this.preloadRewarded(), 30000); return false;
+    this._rw = A.prepareRewardVideoAd({ adId: id, isTesting: MCFG.testAds }).then(() => { this._rwMiss = 0; return true; }, () => {
+      this._rw = null; if (!this._rwMiss) { this._rwMiss = 1; track('ad_reward_no_fill'); } setTimeout(() => this.preloadRewarded(), 30000); return false;
     });
     return this._rw;
   },
@@ -4008,26 +4027,27 @@ const MONET = {
     if (this.demo || this._it || iapOn('noads')) return this._it;
     const A = window.Capacitor && Capacitor.Plugins.AdMob; if (!A) return null;
     const id = MCFG.ads[this.plat === 'ios' ? 'ios' : 'android'].inter;
-    this._it = A.prepareInterstitial({ adId: id, isTesting: MCFG.testAds }).then(() => true, () => {
-      this._it = null; track('ad_inter_no_fill'); setTimeout(() => this.preloadInter(), 30000); return false;
+    this._it = A.prepareInterstitial({ adId: id, isTesting: MCFG.testAds }).then(() => { this._itMiss = 0; return true; }, () => {
+      this._it = null; if (!this._itMiss) { this._itMiss = 1; track('ad_inter_no_fill'); } setTimeout(() => this.preloadInter(), 30000); return false;
     });
     return this._it;
   },
   interstitial() {
     if (!this.demo) return (async () => {
-      const A = window.Capacitor && Capacitor.Plugins.AdMob; if (!A) return;
+      const A = window.Capacitor && Capacitor.Plugins.AdMob; if (!A) return false;
       const ready = await Promise.race([this.preloadInter() || Promise.resolve(false), new Promise(r => setTimeout(() => r(false), 3000))]);
-      if (!ready) { track('ad_inter_not_ready'); return; }
+      if (!ready) { track('ad_inter_not_ready'); return false; }
       this._it = null; const hs = []; let done; const fin = new Promise(r => { done = r; });
       try { hs.push(await A.addListener('interstitialAdDismissed', () => done())); hs.push(await A.addListener('interstitialAdFailedToShow', () => done())); } catch (e) {}
-      adAudio(true);
-      try { await A.showInterstitial(); track('ad_inter_shown'); if (hs.length) await Promise.race([fin, new Promise(r => setTimeout(r, 45000))]); }
+      adAudio(true); let shown = false;
+      try { await A.showInterstitial(); shown = true; track('ad_inter_shown'); if (hs.length) await Promise.race([fin, new Promise(r => setTimeout(r, 45000))]); }
       catch (e) { track('ad_inter_show_fail'); }
       finally { adAudio(false); hs.forEach(h => { try { h.remove(); } catch (e) {} }); setTimeout(() => this.preloadInter(), 1000); }
+      return shown;
     })();
     return new Promise(res => {
       let n = 2; const close = this.panel('<h2>Ad (demo)</h2><p>A pop-up ad would show here between races. Remove ads in the Store.</p><button class="cta alt" id="adC" type="button" disabled>Close in 2</button>', b => {});
-      const t = setInterval(() => { n--; const e = $('adC'); if (e) { e.textContent = n > 0 ? 'Close in ' + n : 'Close'; if (n <= 0) { e.disabled = false; e.onclick = () => { clearInterval(t); close(); res(); }; } } if (n < -30) { clearInterval(t); close(); res(); } }, 1000);
+      const t = setInterval(() => { n--; const e = $('adC'); if (e) { e.textContent = n > 0 ? 'Close in ' + n : 'Close'; if (n <= 0) { e.disabled = false; e.onclick = () => { clearInterval(t); close(); res(true); }; } } if (n < -30) { clearInterval(t); close(); res(true); } }, 1000);
     });
   },
   buy(k) {
@@ -4083,9 +4103,11 @@ function renderAdRow(o) {
   if (o.rate) { const b = mk('button', null, 'Enjoying Strip Night? Rate it on Google Play'); b.type = 'button'; b.onclick = () => { rateApp(); b.textContent = 'Thanks for rating!'; b.disabled = true; }; R.appendChild(b); }
   if (o.dead) add('Free engine rebuild', b => { delete save.dmg[o.eng]; delete save.wear[o.eng]; persist(); b.textContent = 'Engine rebuilt'; b.disabled = true; sfxCoin(); });
 }
+/* the 5-race counter only resets once an ad really showed; if it wasn't loaded or failed, the next race end tries again */
 function maybeInterstitial() {
   if (iapOn('noads') || tutOn() || save.adRaces < 5) return;
-  save.adRaces = 0; persist(); track('ad_interstitial'); return MONET.interstitial();
+  track('ad_interstitial');
+  return Promise.resolve(MONET.interstitial()).then(shown => { if (shown) { save.adRaces = 0; persist(); } }, () => {});
 }
 
 /* ---------- burnout physics (v249) ----------
@@ -4425,6 +4447,10 @@ function startRaceNow() {
   burnInit();
   setHint(save.bAssist > 0 ? 'Burnout: hold GAS, the assist holds the brakes. Tap GO to roll to the line.' : 'Burnout: hold BURNOUT, then GAS. Tap GO to roll to the line.');
   coach('Tutorial 1 of 5', 'Hold GAS for a burnout', 'Heats the tires for extra grip. Or tap GO to skip it.', ['btnGas']);
+  EZ = easyRace();
+  if (EZ) { player.auto = true; burnUI(false); setGo('Auto', 'launches for you'); setHint('First race: just hold GAS.'); coachKey = ''; if (bn.P) startRoll(); else enterStage(); tutStep('1_easy_start'); }
+  else if (tutOn()) tutStep('3_coached_start');
+  track('race_start', { mode: EZ ? 'easy' : tutOn() ? 'tutorial' : GHOST ? 'ghost' : LIVE ? 'live' : 'normal', passes: save.passes | 0 });
 }
 const smokeX = r => r.x - ((r === player ? /^Front/.test(curCar().drive) : r._dr === 'f') ? 0.9 : 3.3) + Math.random() * 0.6;
 /* the rival does a burnout too: it waits a beat, lights the tires for a couple of seconds, then settles back to idle before staging */
@@ -4452,14 +4478,17 @@ function setNosCt() { setScrCt(); $('nosCt').textContent = player.nosLeft + ' le
 function setGo(l, sm) { $('goLabel').textContent = l; $('goSmall').textContent = sm; }
 function enterStage() {
   if (bn.P && phase === 'burnout') { player.x = 0; opp.wang += (0 - opp.x) / CAR.wheelR; opp.x = 0; player.wang = Math.max(player.wangF, player.wangR); bn.st = 'done'; burnUI(false); syncWear(); if (!(save.seen && save.seen['b' + bn.P.drive])) { save.seen['b' + bn.P.drive] = 1; persist(); } }
-  phase = 'stage'; phaseT = 0; treeWait = 1.7 + Math.random() * 0.7; goArmed = !!bn.armGo; $('btnGo').classList.toggle('on', goArmed);
+  phase = 'stage'; phaseT = 0; treeWait = 1.7 + Math.random() * 0.7; goArmed = EZ || !!bn.armGo; $('btnGo').classList.toggle('on', goArmed);
   if (!AU.purged && save.nos > 0 && !AMS()) { AU.purged = true; setTimeout(sfxPurge, 350); }
   if (bn.P) { const g = (player.tg - 1) * 100; if (g >= 0.8) callout('Tires hot', 'ok', 'grip +' + g.toFixed(1) + '%'); else if (g <= -1.5) callout('Tires overheated', 'warn', 'grip ' + g.toFixed(1) + '%'); }
   setHint(save.tb > 0 ? 'Hold GO to stage. The transbrake locks your launch rpm. Release GO on green.' : 'Hold GO to stage the car. Hold GAS to rev to the IDEAL marker.');
+  if (EZ) { setHint('Hold GAS. The car launches by itself on green.'); coachKey = ''; return; }
   coach('Tutorial 2 of 5', 'Hold GO, then rev with GAS', 'Hold GO to stage. Hold GAS until the rev ring reaches the green IDEAL marker, and keep it there.', ['btnGo', 'btnGas']);
 }
 function showGarage() {
-  const wasPhase = phase; syncWear(); burnUI(false); /* ads only ever show after a finished race, never when the garage is opened mid-race */
+  const wasPhase = phase;
+  if (['burnout', 'stage', 'tree', 'run'].includes(wasPhase) && !replay) track('race_quit', { phase: wasPhase, tut: tutOn() ? (EZ ? 'easy' : 'tutorial') : 'none', passes: save.passes | 0 });
+  EZ = false; syncWear(); burnUI(false); /* ads only ever show after a finished race, never when the garage is opened mid-race */
   if (replay) stopReplay();
   if (LIVE && !LIVE.ending) { LIVE = null; PK.st = 'idle'; pkBoot(); }
   phase = 'garage'; coachOff(); GHOST = null; newRace(); setGas(false); goArmed = false; $('btnGo').classList.remove('on');
@@ -4470,6 +4499,7 @@ function showGarage() {
   else after(() => setTimeout(maybeLoginReward, 700));
 }
 function foul() {
+  track('race_foul', { tut: tutOn() ? 1 : 0, passes: save.passes | 0 });
   phase = 'foul'; phaseT = 0; if (tutOn()) coach('Tutorial', 'Red light', 'You let go before the green. Wait for the green next time.', ['btnGo']);
   foulBy = Math.max(0, 1.5 - phaseTreeT());
   callout('Red light', 'bad', 'Left ' + foulBy.toFixed(3) + ' s early');
@@ -4491,6 +4521,7 @@ function launchPlayer(rt) {
 }
 
 function onGoUp() {
+  if (EZ && phase !== 'run') return;
   if (phase === 'burnout') { bn.armGo = false; $('btnGo').classList.remove('on'); return; }
   if (!goArmed) return;
   goArmed = false; $('btnGo').classList.remove('on');
@@ -4498,6 +4529,7 @@ function onGoUp() {
   else if (phase === 'run' && player.mode === 'stage') launchPlayer(raceT);
 }
 function onGoDown() {
+  if (EZ && phase !== 'run') return;
   if (phase === 'burnout') { bn.armGo = true; $('btnGo').classList.add('on'); if (bn.P) startRoll(); else enterStage(); return; }
   if (phase === 'stage' || phase === 'tree') { goArmed = true; $('btnGo').classList.add('on'); return; }
   if (phase !== 'run') return;
@@ -4522,7 +4554,7 @@ function update(h) {
   if (bn.P && phase !== 'burnout' && player) { BURN.tick(bn.P, bn.S, h, phase === 'run' && player.mode === 'run' ? player.slipW : 0, phase === 'run' ? player.v : 0); burnTg(); }
   if (phase !== 'foul') coachTick();
 
-  if (player.mode === 'stage') player.rev(h, gasHeld && phase !== 'foul', tbHold() ? Math.min(save.tbr, player.eng.red - 300) : 0);
+  if (player.mode === 'stage') { if (EZ && phase !== 'burnout') player.rev(h, true, player.idealRpm()); else player.rev(h, gasHeld && phase !== 'foul', tbHold() ? Math.min(save.tbr, player.eng.red - 300) : 0); }
   if (opp.mode === 'stage' && phase !== 'stage' && phase !== 'burnout') {
     const d = opp.target - opp.rpm;
     opp.rpm += Math.sign(d) * Math.min(Math.abs(d), 6500 * h);
@@ -4544,12 +4576,14 @@ function update(h) {
     if (phaseT > 1.5) endRace(true);
   } else if (phase === 'run') {
     raceT += h;
+    if (EZ && player.mode === 'stage') launchPlayer(0.04 + Math.random() * 0.05);
     if (player.mode === 'stage' && raceT > 1.0) { launchPlayer(1.0); callout('Too slow', 'bad', 'R/T 1.000'); }
     if (opp.mode === 'stage' && raceT >= opp.rt) opp.launch(raceT);
     if (player.mode === 'run' && !player.finished) {
       let t = gasHeld ? 1 : 0; /* v263: lifting GAS cuts the power for the whole run, not just the launch */
-      if (save.lc > 0 && player.tl < 2.0) {
-        if (player.gripUse > 1.0) lcAdj = Math.max(0.35, lcAdj - save.lc * 1.6 * h * player.gripUse); else lcAdj = Math.min(1, lcAdj + 1.5 * h);
+      const lcK = EZ ? Math.max(save.lc || 0, 1) : save.lc;
+      if (lcK > 0 && player.tl < 2.0) {
+        if (player.gripUse > 1.0) lcAdj = Math.max(0.35, lcAdj - lcK * 1.6 * h * player.gripUse); else lcAdj = Math.min(1, lcAdj + 1.5 * h);
         t *= lcAdj;
       }
       player.throttle = t;
@@ -4779,7 +4813,9 @@ function confetti() {
 function endRace(wasFoul) {
   if (LIVE && !LIVE.ending) { liveEnd(wasFoul); return; }
   if (GHOST) { ghostEnd(wasFoul); return; }
-  syncWear(); burnUI(false); phase = 'done'; setGas(false); setHint(''); setTimeout(sfxShutdown, 900); if (tutOn() && !wasFoul) { save.seen.tut = 1; persist(); track('tutorial_complete'); } coachOff(); coachKey = '';
+  syncWear(); burnUI(false); phase = 'done'; setGas(false); setHint(''); setTimeout(sfxShutdown, 900); save.passes = (save.passes | 0) + 1;
+  if (EZ) { save.seen.ez = 1; EZ = false; persist(); tutStep('2_easy_done'); }
+  else if (tutOn() && !wasFoul) { save.seen.tut = 1; persist(); track('tutorial_complete'); } coachOff(); coachKey = '';
   const rv = RIVALS[save.rival], rvIdx = save.rival, mu = MU || { kind: 'even', off: 0 };
   let ltNext = -1, slipRes = null, wearTot = 0, wearAdd = 0, firstWin = false, win = false, margin = 0, prize = 0, newBest = false, unlockedNext = null, unlockList = [], pET = null, rivBest = false, starBonus = 0, starNew = [], dailyBonus = 0, gateNote = false, condBonus = 0, chDone = [], chBonus = 0, amBonus = 0, amNote = '', rupNote = '', bkR = null, oT = Infinity, oET = null, sxRes = null;
   if (wasFoul) { meRecord(true); h2hRecord(rvIdx, false); try { sxRes = sxAfterRace({ win: false, foul: true, street: rvIdx >= NREAL, pET: null, mph: null, rt: -1, margin: 0, grade: '' }); } catch (_) {} persist(); }
@@ -4790,6 +4826,7 @@ function endRace(wasFoul) {
     const pT = dead ? Infinity : player.t0 + player.finishClock; oT = opp.redLight || opp.blown || !opp.finished ? Infinity : opp.t0 + opp.finishClock;
     setTimeout(() => sfxResult(pT < oT), 0);
     if (dead) { save.dmg[save.eng] = player.blown; save.cars[save.car] = pickBuild(); }
+    else if (save.passes <= 3) { wearAdd = 0; wearTot = +save.wear[save.eng] || 0; }
     else { try { const rk = buildSpec().eng.risk || 0; wearAdd = 0.010 + 0.10 * rk + passWear(engHp()) + Math.max(0, (save.afr == null ? 0.5 : save.afr) - 0.5) * 0.02; const w0 = +save.wear[save.eng] || 0; save.wear[save.eng] = Math.min(1, w0 + wearAdd); wearAdd = save.wear[save.eng] - w0; wearTot = save.wear[save.eng]; } catch (e) { wearAdd = 0; } }
     pET = player.marks[1320] ? player.marks[1320].t : null; oET = isFinite(oT) && opp.marks[1320] ? opp.marks[1320].t : null;
     if (BRK.on) bkR = bkResult(dead ? null : pET, oET, pT, oT);
